@@ -1,0 +1,21 @@
+.reader { padding-bottom: 2rem; overflow-wrap: anywhere; }
+.reader nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 1.25rem 0; }
+.reader h1 + h2 { margin-top: .5rem; }
+.reader-card { padding: clamp(.75rem, 2vw, 1.5rem); }
+.reader-card > p { margin: .6rem 0 1rem; }
+#find-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1rem; }
+#find-controls label { font-weight: 650; }
+#find-query { font: inherit; min-width: 0; max-width: 100%; padding: .35rem; border: 1px solid #8595a9; border-radius: .3rem; }
+#find-help { flex-basis: 100%; }
+#log-pane { max-height: 65vh; overflow: auto; border: 1px solid var(--line); background: #fbfcfe; border-radius: .3rem; }
+.log-lines { display: table; width: 100%; font: .88rem/1.55 ui-monospace, monospace; }
+.log-row { display: table-row; scroll-margin-block: .5rem; }
+.line-link, .line-text, .withheld-note { display: table-cell; vertical-align: top; padding: .12rem .5rem; }
+.line-link { width: 1%; white-space: nowrap; text-align: right; background: #edf2f7; font-variant-numeric: tabular-nums; }
+.copy-link { vertical-align: top; font: .75rem/1.45 system-ui, sans-serif; white-space: nowrap; margin: .1rem .3rem; padding: .05rem .35rem; }
+.line-text { font: inherit; white-space: pre; tab-size: 4; width: 100%; }
+.withheld-note { font-style: italic; color: #515f72; }
+.log-row:target, .log-row.fragment-range { background: #e1edf8; }
+.log-row:target .line-link, .fragment-range .line-link { box-shadow: inset .25rem 0 #246eb3; }
+.log-row mark { color: #251e0b; background: #ffda75; outline: 1px solid #936600; }
+#copy-status:empty { margin: 0; }

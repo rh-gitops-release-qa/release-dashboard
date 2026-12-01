@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{.Attempt.Suite}} · Suite log reader</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <link rel="stylesheet" href="/assets/reader.css">
+  <script defer src="/assets/reader.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap bar-inner"><strong class="brand">Release QA</strong><span>Run evidence</span></div></header>
+<main class="wrap reader">
+  <nav aria-label="Run navigation"><a href="{{.SummaryURL}}">← Evidence summary</a><a href="{{.Back}}">Filtered results matrix</a></nav>
+  <div class="kicker">Intended build {{.Build}} · {{.Attempt.Timestamp}}</div>
+  <h1>Suite log reader</h1>
+  <h2>{{.Attempt.Suite}}</h2>
+  <p>Run: <code>{{.Attempt.Run}}</code> · Published result: <strong>{{.Attempt.Status}}</strong></p>
+  {{with .Message}}<p class="notice">{{.}}</p>{{end}}
+  {{if .Transcript.Rows}}
+  <section aria-labelledby="transcript-title" class="reader-card card">
+    <h2 id="transcript-title">Suite transcript</h2>
+    <p>{{if .Reviewed}}Reviewed, sanitized text export.{{else if .Scrubbed}}Full suite stdout · {{.Transcript.Redacted}} lines redacted for sensitive or ambiguous content.{{else}}<a href="{{.FullURL}}">Open the full diagnostic log</a>. Legacy Quay archive · Only approved original lines are visible. Other text is withheld, not deleted from the numbering.{{end}} {{.Transcript.Total}} source lines. Line numbers link to their original positions. Withheld text is not displayed or searched.</p>
+    {{if .Transcript.Limited}}<p class="notice">Display limit reached. Some source lines are not shown.</p>{{end}}
+    <div id="find-controls" role="search" aria-label="Suite transcript" hidden>
+      <label for="find-query">Find in log</label>
+      <input type="search" id="find-query" maxlength="1024" autocomplete="off" spellcheck="false" aria-describedby="find-help">
+      <button id="find-prev" type="button" disabled>Previous</button>
+      <button id="find-next" type="button" disabled>Next</button>
+      <span id="find-status" role="status"></span>
+      <small id="find-help">Enter: next match · Shift+Enter: previous match · Esc: clear</small>
+    </div>
+    <noscript><p>Use your browser’s Find command to search. To copy a permalink, copy the address of a line number.</p></noscript>
+    <div id="log-pane" role="region" aria-label="Scrollable suite log" tabindex="0"><div class="log-lines">
+      {{range .Transcript.Rows}}<div class="log-row{{if .Withheld}} withheld{{end}}" id="L{{.Start}}" data-end="{{.End}}"><a class="line-link" href="{{$.ReaderURL}}#L{{.Start}}" aria-label="Permalink to line {{.Start}}{{if gt .End .Start}}, start of withheld range through {{.End}}{{end}}">{{.Start}}{{if gt .End .Start}}–{{.End}}{{end}}</a><button type="button" class="copy-link" aria-label="Copy permalink to line {{.Start}}" hidden>Copy link</button>{{if .Withheld}}<span class="withheld-note">[withheld]</span>{{else}}<code class="line-text">{{.Text}}</code>{{end}}</div>{{end}}
+    </div></div>
+    <p id="copy-status" role="status"></p>
+  </section>
+  {{else if not .Message}}<p class="notice">No transcript lines are available for this attempt.</p>{{end}}
+</main>
+</body>
+</html>
