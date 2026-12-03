@@ -265,15 +265,16 @@ func (db *history) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// Serve private results only through the local listener, including on browser
-// requests carrying a Host other than the address we advertised.
-func localDashboard(h http.Handler) http.Handler {
+// Serve private results only to the hosts we advertise: loopback, plus any hostname
+// named with -allow-host, which a deployment sets to its Route behind the login proxy.
+// Browser requests carrying any other Host (DNS rebinding, a stray Route) are refused.
+func localDashboard(h http.Handler, allowed ...string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host := r.Host
 		if v, _, err := net.SplitHostPort(host); err == nil {
 			host = v
 		}
-		if host != "127.0.0.1" && host != "localhost" && host != "::1" {
+		if host != "127.0.0.1" && host != "localhost" && host != "::1" && !slices.Contains(allowed, strings.ToLower(host)) {
 			http.Error(w, "Local dashboard only", http.StatusForbidden)
 			return
 		}
@@ -285,6 +286,16 @@ func main() {
 	repo := flag.String("release-repo", "../release", "local release Git checkout")
 	rows := flag.String("results", "", "optional private results.jsonl path")
 	port := flag.Uint("port", 8080, "loopback HTTP port")
+	listen := flag.String("listen", "", "address to listen on instead of loopback, e.g. :8080; requires -allow-host")
+	var hosts []string
+	flag.Func("allow-host", "hostname served besides loopback, e.g. the Route behind the login proxy (repeatable)", func(value string) error {
+		if value == "" || strings.ContainsAny(value, ":/ ") {
+			return fmt.Errorf("expected a bare hostname")
+		}
+		hosts = append(hosts, strings.ToLower(value))
+		return nil
+	})
+	reload := flag.Duration("reload", 0, "re-read -manifest and -results this often, keeping the last good snapshot on error (0 = never)")
 	ship := map[string]string{}
 	flag.Func("shipped", "trusted previous shipped build for version, e.g. x.y.z=x.y.previous-n (repeatable)", func(value string) error {
 		ver, id, ok := strings.Cut(value, "=")
@@ -296,30 +307,46 @@ func main() {
 	})
 	reviewed := flag.String("reviewed-logs", "", "optional digest manifest of explicitly reviewed, sanitized private text exports")
 	flag.Parse()
-	db := demoHistory()
-	if *manifest != "" || *rows != "" {
-		var err error
-		db, err = loadHistory(*manifest, *repo, *rows)
-		if err != nil {
-			log.Fatal(err)
-		}
-	}
-	for ver, id := range ship {
-		if len(db.byVersion[ver]) == 0 {
-			log.Fatalf("version %s not loaded", ver)
-		}
-		for i := range db.byVersion[ver] {
-			db.byVersion[ver][i].ShippedBaseline = id
-		}
-	}
-	if *reviewed != "" {
-		p, err := readPins(*reviewed)
-		if err != nil {
-			log.Fatal(err)
-		}
-		db.reviewed = p
-	}
 	addr := "127.0.0.1:" + strconv.FormatUint(uint64(*port), 10)
+	if *listen != "" {
+		// Off loopback, the Host check is the only thing tying requests to the proxy's Route.
+		if len(hosts) == 0 {
+			log.Fatal("-listen needs at least one -allow-host")
+		}
+		addr = *listen
+	}
+	load := func() (*history, error) {
+		db := demoHistory()
+		if *manifest != "" || *rows != "" {
+			var err error
+			if db, err = loadHistory(*manifest, *repo, *rows); err != nil {
+				return nil, err
+			}
+		}
+		for ver, id := range ship {
+			if len(db.byVersion[ver]) == 0 {
+				return nil, fmt.Errorf("version %s not loaded", ver)
+			}
+			for i := range db.byVersion[ver] {
+				db.byVersion[ver][i].ShippedBaseline = id
+			}
+		}
+		if *reviewed != "" {
+			p, err := readPins(*reviewed)
+			if err != nil {
+				return nil, err
+			}
+			db.reviewed = p
+		}
+		return db, nil
+	}
+	snap, err := newSnapshot(load)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if *reload > 0 {
+		go snap.every(*reload)
+	}
 	log.Printf("Release dashboard: http://%s", addr)
-	log.Fatal((&http.Server{Addr: addr, Handler: localDashboard(db), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
+	log.Fatal((&http.Server{Addr: addr, Handler: localDashboard(snap, hosts...), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
 }

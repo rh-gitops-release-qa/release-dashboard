@@ -11,7 +11,15 @@ go test ./...
 go run . -release-repo ../release -manifest examples/builds.json -port 8081
 ```
 
-Open http://127.0.0.1:8081/. Without `-manifest` the application runs the explicitly labeled synthetic demo instead. It only binds loopback. Do not publicly proxy or share this service with private data. There is no authentication or cluster deployment in this slice.
+Open http://127.0.0.1:8081/. Without `-manifest` the application runs the explicitly labeled synthetic demo instead. It binds loopback by default and has no authentication of its own: never expose it without a login proxy in front.
+
+### Deployed behind a login proxy
+
+The hub deployment (hive-ops `components/release-dashboard`) runs it next to OpenShift's oauth-proxy, which admits only members of the rh-gitops-release-qa GitHub org. The dashboard stays on the pod's loopback; `-allow-host <route hostname>` lets it accept the Host header the proxy forwards, and any other Host is still refused. `-listen` binds another address and refuses to start without `-allow-host`.
+
+`-reload 5m` re-reads `-manifest` and `-results` on that interval and swaps in the new snapshot whole; a failed reload is logged and the previous snapshot keeps serving. The deployment keeps `results.jsonl` fresh with a git-sync sidecar.
+
+The image is built by `.github/workflows/image.yaml` (`Dockerfile`): built on every PR, pushed from `main` to `ghcr.io/rh-gitops-release-qa/release-dashboard`.
 
 `examples/builds.json` pins **public release metadata**, not test outcomes. Its 1.21.1 and 1.21.2 revisions come from `git log --first-parent origin/release-1.21` in the release repo. We chose the `chore(bundle): latest bundle updates for v…` commit rather than the earlier build-number bump. For 1.21.2-3 the checkout has a BUILD bump but no corresponding bundle update; `readCSV: false` intentionally leaves image digests unknown. Every pin must resolve locally and its BUILD must match the requested RC. No checkout, fetch or cluster access occurs.
 
@@ -41,7 +49,7 @@ Each scenario axis accepts multiple label chips (for example `?ocp=4.18&ocp=4.22
 
 ### Task log evidence
 
-**View log evidence** opens a separate page for a recorded suite attempt. It fetches the single ORAS layer through Quay's OCI API on demand, using anonymous read access. The browser receives a bounded projection of suite events and JUnit/result counters, not the bundle, arbitrary log text or archive paths. Legacy bundles also contain credentials: the server never extracts them to disk or offers a download. The reader skips non-allowlisted files, checks the compressed blob digest, and limits size, duration and simultaneous reads. A missing or expired tag is distinct from a run with no supported log evidence. Publisher remediation is still needed: omit kubeconfigs, environment dumps and reproduction scripts, and publish sanitized text separately for richer diagnostics.
+**View log evidence** opens a separate page for a recorded suite attempt. It fetches the single ORAS layer through Quay's OCI API on demand, using anonymous read access. The browser receives a bounded projection of suite events and JUnit/result counters, not the bundle, arbitrary log text or archive paths. The reader skips non-allowlisted files, checks the compressed blob digest, and limits size, duration and simultaneous reads. A missing or expired tag is distinct from a run with no supported log evidence.
 
 ### Reading and linking log text
 

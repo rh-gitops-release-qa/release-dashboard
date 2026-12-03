@@ -1,0 +1,46 @@
+# Builds the image on every PR (no push) and publishes it from main to
+# ghcr.io/rh-gitops-release-qa/release-dashboard with the workflow's own token, so no
+# registry credentials are stored anywhere. hive-ops deploys by digest: a push here
+# changes nothing until a hive-ops PR bumps the pin.
+name: image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
+      - uses: docker/setup-buildx-action@v3
+      - if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          # Links the package to this repository, so it inherits the repo's access.
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - if: github.event_name == 'push'
+        run: echo "Pushed ${IMAGE}@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
