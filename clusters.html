@@ -10,18 +10,13 @@
 {{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
 {{if not .Connected}}<p class="notice">The cluster view isn’t connected to a hub here. It runs on the hub deployment.</p>{{else}}
 
-<div class="section-head"><div><h2>Pools</h2><p>Hive pools on the hub. Pools of size 0 keep nothing ready: a claim starts a fresh install, about 40 minutes.</p></div></div>
+<div class="section-head"><div><h2>Pools</h2><p>Hive pools on the hub. Pools of size 0 keep nothing ready: a claim starts a fresh install, about 40 minutes, and gets its cluster when that finishes. Follow an install from its Progress link.</p></div></div>
 <div class="card scroll" tabindex="0" role="region" aria-label="Pools"><table><thead><tr><th>Pool</th><th>OpenShift</th><th>Platform</th><th>Clusters</th><th>Claims</th>{{if .User}}<th>Claim one</th>{{end}}</tr></thead><tbody>
-{{range .Pools}}<tr><th scope="row">{{.Name}}<small>{{.Namespace}}</small></th><td>{{.Version}}</td><td>{{.Platform}}</td><td>{{.Clusters}} of {{.MaxSize}}{{if .Installing}}<small>{{.Installing}} installing</small>{{end}}</td><td>{{.Claims}}</td>
+{{range .Pools}}<tr><th scope="row">{{.Name}}<small>{{.Namespace}}</small></th><td>{{.Version}}</td><td>{{.Platform}}</td><td>{{.Clusters}} of {{.MaxSize}}{{range .Installs}}<small>Installing <code>{{.Namespace}}</code> · {{.Elapsed}} · <a href="/clusters/install?namespace={{.Namespace}}">Progress</a></small>{{end}}</td><td>{{.Claims}}</td>
 {{if $.User}}<td>{{if ge $.MyClaims $.MaxMine}}<small>You hold {{$.MyClaims}} claims (limit {{$.MaxMine}})</small>{{else}}<form class="inline" method="post" action="/clusters/claim"><input type="hidden" name="namespace" value="{{.Namespace}}"><input type="hidden" name="pool" value="{{.Name}}"><label class="sr-only" for="life-{{.Name}}">Lifetime</label><select id="life-{{.Name}}" name="lifetime">{{range $.Lifetimes}}<option value="{{.}}" {{if eq . "4h"}}selected{{end}}>{{.}}</option>{{end}}</select> <button type="submit">Claim</button></form>{{end}}</td>{{end}}</tr>
 {{else}}<tr><td colspan="6" class="empty">No pools on this hub.</td></tr>{{end}}
 </tbody></table></div>
 {{if not .User}}<p class="muted">Sign in through the hub to claim a cluster.</p>{{end}}
-
-{{with .Installs}}<div class="section-head"><div><h2>Installs in progress</h2><p>Clusters Hive is installing for a pool. A claim gets its cluster once the install finishes.</p></div></div>
-<div class="card scroll" tabindex="0" role="region" aria-label="Installs in progress"><table><thead><tr><th>Cluster</th><th>Pool</th><th>Running for</th><th></th></tr></thead><tbody>
-{{range .}}<tr><th scope="row">{{.Namespace}}</th><td>{{.Pool}}</td><td>{{.Elapsed}}</td><td><a href="/clusters/install?namespace={{.Namespace}}">Progress</a></td></tr>{{end}}
-</tbody></table></div>{{end}}
 
 <div class="section-head"><div><h2>Claims</h2><p>Who holds which cluster. Pipeline claims are released by their run; yours you can release here.</p></div></div>
 <div class="card scroll" tabindex="0" role="region" aria-label="Claims"><table><thead><tr><th>Claim</th><th>Held by</th><th>Pool</th><th>State</th><th>Age</th><th>Time left</th><th></th></tr></thead><tbody>

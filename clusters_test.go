@@ -105,7 +105,7 @@ func TestClustersPage(t *testing.T) {
 	c.ServeHTTP(w, r)
 	s := w.Body.String()
 	for _, want := range []string{
-		"Signed in as <strong>adam</strong>", "4.22.12", "AWS us-east-1", "2 of 4", "1 installing",
+		"Signed in as <strong>adam</strong>", "4.22.12", "AWS us-east-1", "2 of 4", "Installing <code>aws-422-x2</code>", `href="/clusters/install?namespace=aws-422-x2"`,
 		"Pipeline <code>rc-1-23-0-1-hive-ocp422-abcde</code>", "Waiting for a cluster", "Ready",
 		"3h", // 4h claim made an hour ago
 		"oc extract -n aws-422-x1 secret/aws-422-x1-admin-kubeconfig --keys=kubeconfig",
