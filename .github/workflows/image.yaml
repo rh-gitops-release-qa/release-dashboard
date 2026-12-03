@@ -1,0 +1,41 @@
+# Builds the image on every PR (no push) and publishes it from main. hive-ops deploys
+# by digest, so a push here changes nothing until a hive-ops PR bumps the pin.
+#
+# Needs repository variable IMAGE_REPO (e.g. quay.io/<org>/release-dashboard) and
+# secrets QUAY_USERNAME / QUAY_PASSWORD for a robot account with write access to it.
+name: image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
+      - uses: docker/setup-buildx-action@v3
+      - if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ${{ vars.IMAGE_REPO }}:${{ github.sha }}
+            ${{ vars.IMAGE_REPO }}:latest
+      - if: github.event_name == 'push'
+        run: echo "Pushed ${{ vars.IMAGE_REPO }}@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
