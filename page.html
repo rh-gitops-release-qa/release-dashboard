@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>{{.Version}}-{{.Selected}} · Release QA</title><link rel="stylesheet" href="/assets/dashboard.css"><script defer src="/assets/filters.js"></script></head><body>
 <a class="skip" href="#content">Skip to evidence</a>
-<header class="bar"><div class="wrap bar-inner"><div class="brand"><span class="mark" aria-hidden="true">◈</span> Release QA</div>
+<header class="bar"><div class="wrap bar-inner"><div class="brand"><span class="mark" aria-hidden="true">◈</span> Release QA <a class="bar-link" href="/clusters">Clusters</a></div>
 <form class="switcher" method="get"><label for="version">Release version</label><input type="hidden" name="tab" value="{{.Tab}}"><select id="version" name="version">{{range .Versions}}<option value="{{.}}" {{if eq . $.Version}}selected{{end}}>{{.}}</option>{{end}}</select><button type="submit" id="switch-version">Open</button></form></div></header>
 <script>const picker=document.querySelector('#version');picker.addEventListener('change',()=>picker.form.requestSubmit());document.querySelector('#switch-version').hidden=true;</script>
 <main class="wrap"><div class="heading"><div><div class="kicker">OpenShift GitOps <span>/</span> Release testing</div><h1>Release {{.Version}}</h1></div><span class="source-tag">{{if .Sample}}Synthetic preview{{else}}Release history{{end}}</span></div>
