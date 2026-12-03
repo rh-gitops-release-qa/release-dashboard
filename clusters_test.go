@@ -80,7 +80,7 @@ func newTestClusters(t *testing.T, trust bool) (*clusters, *fakeHub) {
 	hub := &fakeHub{}
 	srv := httptest.NewServer(hub)
 	t.Cleanup(srv.Close)
-	return &clusters{api: &kubeAPI{base: srv.URL, client: srv.Client()}, trustUser: trust, now: func() time.Time { return hubNow }}, hub
+	return &clusters{api: &kubeAPI{base: srv.URL, client: srv.Client()}, trustUser: trust, hosts: []string{"dash.example"}, now: func() time.Time { return hubNow }}, hub
 }
 
 func post(c http.Handler, path, user, origin string, form url.Values) *httptest.ResponseRecorder {
@@ -193,6 +193,39 @@ func TestAgo(t *testing.T) {
 	for d, want := range map[time.Duration]string{20 * time.Second: "<1m", 5 * time.Minute: "5m", 3 * time.Hour: "3h", 90 * time.Minute: "1h30m"} {
 		if got := ago(d); got != want {
 			t.Errorf("ago(%v) = %q, want %q", d, got, want)
+		}
+	}
+}
+
+func TestClaimOriginChecks(t *testing.T) {
+	form := url.Values{"namespace": {"hive-pool-aws-422"}, "pool": {"aws-422"}, "lifetime": {"4h"}}
+	for name, tc := range map[string]struct {
+		site, origin, host string
+		ok                 bool
+	}{
+		// What a browser sends from our page behind oauth-proxy under no-referrer.
+		"same-origin, Origin null":     {"same-origin", "null", "127.0.0.1:8080", true},
+		"cross-site fetch metadata":    {"cross-site", "https://dash.example", "dash.example", false},
+		"same-site, other subdomain":   {"same-site", "https://other.example", "dash.example", false},
+		"no fetch metadata, our host":  {"", "https://dash.example", "127.0.0.1:8080", true},
+		"no fetch metadata, elsewhere": {"", "https://evil.example", "dash.example", false},
+		"nothing at all":               {"", "", "dash.example", false},
+	} {
+		c, hub := newTestClusters(t, true)
+		r := httptest.NewRequest("POST", "/clusters/claim", strings.NewReader(form.Encode()))
+		r.Host = tc.host
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("X-Forwarded-User", "adam")
+		if tc.site != "" {
+			r.Header.Set("Sec-Fetch-Site", tc.site)
+		}
+		if tc.origin != "" {
+			r.Header.Set("Origin", tc.origin)
+		}
+		w := httptest.NewRecorder()
+		c.ServeHTTP(w, r)
+		if got := w.Code == http.StatusSeeOther && len(hub.created) == 1; got != tc.ok {
+			t.Errorf("%s: %d, created %d", name, w.Code, len(hub.created))
 		}
 	}
 }

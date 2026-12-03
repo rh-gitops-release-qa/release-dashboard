@@ -40,7 +40,9 @@ type clusters struct {
 	// Whether X-Forwarded-User can be believed: only when the dashboard sits behind
 	// oauth-proxy on loopback, which overwrites the header with the logged-in user.
 	trustUser bool
-	now       func() time.Time
+	// Hostnames the dashboard is served on (-allow-host), for the Origin check.
+	hosts []string
+	now   func() time.Time
 }
 
 type meta struct {
@@ -188,7 +190,8 @@ func (c *clusters) page(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Referrer-Policy", "no-referrer")
+	// same-origin, not no-referrer: browsers then send a real Origin on the claim forms.
+	w.Header().Set("Referrer-Policy", "same-origin")
 	if err := clustersPage.ExecuteTemplate(w, "clusters.html", v); err != nil {
 		log.Print(err)
 	}
@@ -338,16 +341,25 @@ func (c *clusters) loadSlots(ctx context.Context, v *ClustersView) error {
 	return nil
 }
 
-// sameOrigin is the CSRF check for the two write endpoints: browsers always send Origin
-// on a cross-site form POST, and it must name the host this request was served on (which
-// localDashboard has already checked against the allowlist).
-func sameOrigin(r *http.Request) bool {
+// sameOrigin is the CSRF check for the two write endpoints. Browsers mark every request
+// with Sec-Fetch-Site; a form posted from our own page says "same-origin". Without that
+// header, fall back to Origin, which must name one of the hostnames the dashboard serves.
+// (Origin alone is not enough: under Referrer-Policy: no-referrer, which the release pages
+// send, browsers post "Origin: null" even from the same page.)
+func (c *clusters) sameOrigin(r *http.Request) bool {
+	if site := r.Header.Get("Sec-Fetch-Site"); site != "" {
+		return site == "same-origin"
+	}
 	o, err := url.Parse(r.Header.Get("Origin"))
-	return err == nil && o.Host != "" && strings.EqualFold(o.Host, r.Host)
+	if err != nil || o.Host == "" {
+		return false
+	}
+	host := o.Hostname()
+	return host == "127.0.0.1" || host == "localhost" || host == "::1" || slices.Contains(c.hosts, strings.ToLower(host))
 }
 
 func (c *clusters) guard(w http.ResponseWriter, r *http.Request) (string, bool) {
-	if !sameOrigin(r) {
+	if !c.sameOrigin(r) {
 		http.Error(w, "Cross-site request refused", http.StatusForbidden)
 		return "", false
 	}
