@@ -19,7 +19,7 @@ The hub deployment (hive-ops `components/release-dashboard`) runs it next to Ope
 
 `-reload 5m` re-reads `-manifest` and `-results` on that interval and swaps in the new snapshot whole; a failed reload is logged and the previous snapshot keeps serving. The deployment keeps `results.jsonl` fresh with a git-sync sidecar.
 
-The image is built by `.github/workflows/image.yaml` (`Dockerfile`): built on every PR, pushed from `main` to `$IMAGE_REPO`.
+The image is built by `.github/workflows/image.yaml` (`Dockerfile`): built on every PR, pushed from `main` to `ghcr.io/rh-gitops-release-qa/release-dashboard`.
 
 `examples/builds.json` pins **public release metadata**, not test outcomes. Its 1.21.1 and 1.21.2 revisions come from `git log --first-parent origin/release-1.21` in the release repo. We chose the `chore(bundle): latest bundle updates for v…` commit rather than the earlier build-number bump. For 1.21.2-3 the checkout has a BUILD bump but no corresponding bundle update; `readCSV: false` intentionally leaves image digests unknown. Every pin must resolve locally and its BUILD must match the requested RC. No checkout, fetch or cluster access occurs.
 
