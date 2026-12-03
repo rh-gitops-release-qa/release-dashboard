@@ -349,7 +349,7 @@ func main() {
 	if *reload > 0 {
 		go snap.every(*reload)
 	}
-	cl := &clusters{trustUser: *trustUser, now: time.Now}
+	cl := &clusters{trustUser: *trustUser, hosts: hosts, now: time.Now}
 	if *clusterView {
 		if cl.api, err = inClusterAPI(); err != nil {
 			log.Fatal(err)
