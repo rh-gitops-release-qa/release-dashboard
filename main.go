@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-//go:embed page.html logs.html reader.html clusters.html dashboard.css filters.js reader.js reader.css
+//go:embed page.html logs.html reader.html clusters.html install.html dashboard.css filters.js reader.js reader.css
 var assets embed.FS
 var page = template.Must(template.ParseFS(assets, "page.html"))
 

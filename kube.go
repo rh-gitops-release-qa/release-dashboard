@@ -101,3 +101,33 @@ func (k *kubeAPI) do(ctx context.Context, method, path string, body any, out any
 	}
 	return nil
 }
+
+// raw GETs a non-JSON body (pod logs), reading at most limit bytes.
+func (k *kubeAPI) raw(ctx context.Context, path string, limit int64) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, "GET", k.base+path, nil)
+	if err != nil {
+		return nil, err
+	}
+	if k.tokenFile != "" {
+		token, err := os.ReadFile(k.tokenFile)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(string(token)))
+	}
+	resp, err := k.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, limit))
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode >= 300 {
+		var status struct{ Message string }
+		_ = json.Unmarshal(data, &status)
+		return nil, &kubeError{resp.StatusCode, status.Message}
+	}
+	return data, nil
+}
