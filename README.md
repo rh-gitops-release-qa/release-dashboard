@@ -49,7 +49,7 @@ Each scenario axis accepts multiple label chips (for example `?ocp=4.18&ocp=4.22
 
 ### Task log evidence
 
-**View log evidence** opens a separate page for a recorded suite attempt. It fetches the single ORAS layer through Quay's OCI API on demand, using anonymous read access. The browser receives a bounded projection of suite events and JUnit/result counters, not the bundle, arbitrary log text or archive paths. Legacy bundles also contain credentials: the server never extracts them to disk or offers a download. The reader skips non-allowlisted files, checks the compressed blob digest, and limits size, duration and simultaneous reads. A missing or expired tag is distinct from a run with no supported log evidence. Publisher remediation is still needed: omit kubeconfigs, environment dumps and reproduction scripts, and publish sanitized text separately for richer diagnostics.
+**View log evidence** opens a separate page for a recorded suite attempt. It fetches the single ORAS layer through Quay's OCI API on demand, using anonymous read access. The browser receives a bounded projection of suite events and JUnit/result counters, not the bundle, arbitrary log text or archive paths. The reader skips non-allowlisted files, checks the compressed blob digest, and limits size, duration and simultaneous reads. A missing or expired tag is distinct from a run with no supported log evidence.
 
 ### Reading and linking log text
 
