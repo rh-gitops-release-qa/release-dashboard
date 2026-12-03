@@ -41,8 +41,7 @@ type podObj struct {
 
 // InstallRow is one cluster Hive is installing for a pool.
 type InstallRow struct {
-	Namespace, Pool, Stage, Elapsed string
-	Attempt                         int
+	Namespace, Pool, PoolNamespace, Elapsed string
 }
 
 type Milestone struct {
@@ -88,7 +87,7 @@ func installsFrom(cds []deploymentObj, now time.Time) []InstallRow {
 			continue
 		}
 		out = append(out, InstallRow{Namespace: cd.Metadata.Namespace, Pool: cd.Spec.ClusterPoolRef.PoolName,
-			Elapsed: ago(now.Sub(cd.Metadata.CreationTimestamp))})
+			PoolNamespace: cd.Spec.ClusterPoolRef.Namespace, Elapsed: ago(now.Sub(cd.Metadata.CreationTimestamp))})
 	}
 	return out
 }

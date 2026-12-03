@@ -140,6 +140,7 @@ type list[T any] struct {
 type PoolRow struct {
 	Namespace, Name, Version, Platform    string
 	MaxSize, Clusters, Installing, Claims int
+	Installs                              []InstallRow
 }
 type ClaimRow struct {
 	Namespace, Name, Pool, Owner, Pipeline, State, ConsoleURL, Access string
@@ -152,7 +153,6 @@ type ClustersView struct {
 	Pools              []PoolRow
 	Claims             []ClaimRow
 	Slots              []SlotRow
-	Installs           []InstallRow
 	Lifetimes          []string
 	MyClaims, MaxMine  int
 	Connected          bool
@@ -297,11 +297,16 @@ func (c *clusters) load(ctx context.Context, v *ClustersView) error {
 		}
 		v.Claims = append(v.Claims, cr)
 	}
+	installs := installsFrom(cds.Items, now)
+	sort.Slice(installs, func(i, j int) bool { return installs[i].Namespace < installs[j].Namespace })
+	for _, in := range installs {
+		if row := rows[in.PoolNamespace+"/"+in.Pool]; row != nil {
+			row.Installs = append(row.Installs, in)
+		}
+	}
 	for _, row := range rows {
 		v.Pools = append(v.Pools, *row)
 	}
-	v.Installs = installsFrom(cds.Items, now)
-	sort.Slice(v.Installs, func(i, j int) bool { return v.Installs[i].Namespace < v.Installs[j].Namespace })
 	sort.Slice(v.Pools, func(i, j int) bool { return v.Pools[i].Name < v.Pools[j].Name })
 	sort.SliceStable(v.Claims, func(i, j int) bool {
 		if v.Claims[i].Mine != v.Claims[j].Mine {
