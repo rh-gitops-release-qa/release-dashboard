@@ -109,6 +109,9 @@ type deploymentObj struct {
 	Status struct {
 		PowerState    string `json:"powerState"`
 		WebConsoleURL string `json:"webConsoleURL"`
+		ProvisionRef  *struct {
+			Name string `json:"name"`
+		} `json:"provisionRef"`
 	} `json:"status"`
 }
 
@@ -149,6 +152,7 @@ type ClustersView struct {
 	Pools              []PoolRow
 	Claims             []ClaimRow
 	Slots              []SlotRow
+	Installs           []InstallRow
 	Lifetimes          []string
 	MyClaims, MaxMine  int
 	Connected          bool
@@ -165,6 +169,8 @@ func (c *clusters) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.URL.Path == "/clusters" && (r.Method == "GET" || r.Method == "HEAD"):
 		c.page(w, r)
+	case r.URL.Path == "/clusters/install" && (r.Method == "GET" || r.Method == "HEAD"):
+		c.install(w, r)
 	case r.URL.Path == "/clusters/claim" && r.Method == "POST":
 		c.claim(w, r)
 	case r.URL.Path == "/clusters/release" && r.Method == "POST":
@@ -294,6 +300,8 @@ func (c *clusters) load(ctx context.Context, v *ClustersView) error {
 	for _, row := range rows {
 		v.Pools = append(v.Pools, *row)
 	}
+	v.Installs = installsFrom(cds.Items, now)
+	sort.Slice(v.Installs, func(i, j int) bool { return v.Installs[i].Namespace < v.Installs[j].Namespace })
 	sort.Slice(v.Pools, func(i, j int) bool { return v.Pools[i].Name < v.Pools[j].Name })
 	sort.SliceStable(v.Claims, func(i, j int) bool {
 		if v.Claims[i].Mine != v.Claims[j].Mine {

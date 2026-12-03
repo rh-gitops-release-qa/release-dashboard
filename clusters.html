@@ -18,6 +18,11 @@
 </tbody></table></div>
 {{if not .User}}<p class="muted">Sign in through the hub to claim a cluster.</p>{{end}}
 
+{{with .Installs}}<div class="section-head"><div><h2>Installs in progress</h2><p>Clusters Hive is installing for a pool. A claim gets its cluster once the install finishes.</p></div></div>
+<div class="card scroll" tabindex="0" role="region" aria-label="Installs in progress"><table><thead><tr><th>Cluster</th><th>Pool</th><th>Running for</th><th></th></tr></thead><tbody>
+{{range .}}<tr><th scope="row">{{.Namespace}}</th><td>{{.Pool}}</td><td>{{.Elapsed}}</td><td><a href="/clusters/install?namespace={{.Namespace}}">Progress</a></td></tr>{{end}}
+</tbody></table></div>{{end}}
+
 <div class="section-head"><div><h2>Claims</h2><p>Who holds which cluster. Pipeline claims are released by their run; yours you can release here.</p></div></div>
 <div class="card scroll" tabindex="0" role="region" aria-label="Claims"><table><thead><tr><th>Claim</th><th>Held by</th><th>Pool</th><th>State</th><th>Age</th><th>Time left</th><th></th></tr></thead><tbody>
 {{range .Claims}}<tr{{if .Mine}} class="mine"{{end}}><th scope="row">{{.Name}}<small>{{.Namespace}}</small></th><td>{{if .Pipeline}}Pipeline <code>{{.Pipeline}}</code>{{else}}{{or .Owner "Unknown"}}{{end}}</td><td>{{.Pool}}</td>
