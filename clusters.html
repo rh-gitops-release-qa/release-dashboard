@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Clusters · Release QA</title><link rel="stylesheet" href="/assets/dashboard.css"></head><body>
+<a class="skip" href="#content">Skip to clusters</a>
+<header class="bar"><div class="wrap bar-inner"><div class="brand"><span class="mark" aria-hidden="true">◈</span> Release QA</div>{{with .User}}<span class="who">Signed in as <strong>{{.}}</strong></span>{{end}}</div></header>
+<main class="wrap"><div class="heading"><div><div class="kicker">OpenShift GitOps <span>/</span> Test clusters</div><h1>Clusters</h1></div></div>
+<nav class="tabs" aria-label="Dashboard views"><a href="/">Release evidence</a><a href="/clusters" aria-current="page">Clusters</a></nav>
+<article id="content" tabindex="-1">
+{{with .Flash}}<p class="notice" role="status">{{.}}</p>{{end}}
+{{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}
+{{if not .Connected}}<p class="notice">The cluster view isn’t connected to a hub here. It runs on the hub deployment.</p>{{else}}
+
+<div class="section-head"><div><h2>Pools</h2><p>Hive pools on the hub. Pools of size 0 keep nothing ready: a claim starts a fresh install, about 40 minutes.</p></div></div>
+<div class="card scroll" tabindex="0" role="region" aria-label="Pools"><table><thead><tr><th>Pool</th><th>OpenShift</th><th>Platform</th><th>Clusters</th><th>Claims</th>{{if .User}}<th>Claim one</th>{{end}}</tr></thead><tbody>
+{{range .Pools}}<tr><th scope="row">{{.Name}}<small>{{.Namespace}}</small></th><td>{{.Version}}</td><td>{{.Platform}}</td><td>{{.Clusters}} of {{.MaxSize}}{{if .Installing}}<small>{{.Installing}} installing</small>{{end}}</td><td>{{.Claims}}</td>
+{{if $.User}}<td>{{if ge $.MyClaims $.MaxMine}}<small>You hold {{$.MyClaims}} claims (limit {{$.MaxMine}})</small>{{else}}<form class="inline" method="post" action="/clusters/claim"><input type="hidden" name="namespace" value="{{.Namespace}}"><input type="hidden" name="pool" value="{{.Name}}"><label class="sr-only" for="life-{{.Name}}">Lifetime</label><select id="life-{{.Name}}" name="lifetime">{{range $.Lifetimes}}<option value="{{.}}" {{if eq . "4h"}}selected{{end}}>{{.}}</option>{{end}}</select> <button type="submit">Claim</button></form>{{end}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="6" class="empty">No pools on this hub.</td></tr>{{end}}
+</tbody></table></div>
+{{if not .User}}<p class="muted">Sign in through the hub to claim a cluster.</p>{{end}}
+
+<div class="section-head"><div><h2>Claims</h2><p>Who holds which cluster. Pipeline claims are released by their run; yours you can release here.</p></div></div>
+<div class="card scroll" tabindex="0" role="region" aria-label="Claims"><table><thead><tr><th>Claim</th><th>Held by</th><th>Pool</th><th>State</th><th>Age</th><th>Time left</th><th></th></tr></thead><tbody>
+{{range .Claims}}<tr{{if .Mine}} class="mine"{{end}}><th scope="row">{{.Name}}<small>{{.Namespace}}</small></th><td>{{if .Pipeline}}Pipeline <code>{{.Pipeline}}</code>{{else}}{{or .Owner "Unknown"}}{{end}}</td><td>{{.Pool}}</td>
+<td>{{.State}}{{with .ConsoleURL}}<small><a href="{{.}}">Console</a></small>{{end}}</td><td>{{.Age}}</td><td>{{or .Remaining "No limit"}}</td>
+<td>{{if .CanRelease}}<form class="inline" method="post" action="/clusters/release" onsubmit="return confirm('Release {{.Name}}? Hive deletes the cluster.')"><input type="hidden" name="namespace" value="{{.Namespace}}"><input type="hidden" name="name" value="{{.Name}}"><button type="submit">Release</button></form>{{else if .Mine}}<small>Made outside the dashboard: <code>oc delete clusterclaim -n {{.Namespace}} {{.Name}}</code></small>{{end}}</td></tr>
+{{if .Access}}<tr class="mine"><td colspan="7"><small>Kubeconfig, with your own hub login: <code>{{.Access}}</code></small></td></tr>{{end}}
+{{else}}<tr><td colspan="7" class="empty">No claims.</td></tr>{{end}}
+</tbody></table></div>
+
+<div class="section-head"><div><h2>Hosted slots</h2><p>HyperShift clusters the release-test pipeline leases. Read-only.</p></div></div>
+<div class="card scroll" tabindex="0" role="region" aria-label="Hosted slots"><table><thead><tr><th>Slot</th><th>Held by</th><th>OpenShift</th><th>State</th></tr></thead><tbody>
+{{range .Slots}}<tr><th scope="row">{{.Name}}</th><td>{{with .Holder}}<code>{{.}}</code>{{else}}<span class="muted">Free</span>{{end}}</td><td>{{or .Version "—"}}</td><td>{{.State}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No hosted slots.</td></tr>{{end}}
+</tbody></table></div>
+{{end}}
+</article><footer>OpenShift GitOps · Release QA</footer></main></body></html>

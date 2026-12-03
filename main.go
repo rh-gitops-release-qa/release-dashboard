@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-//go:embed page.html logs.html reader.html dashboard.css filters.js reader.js reader.css
+//go:embed page.html logs.html reader.html clusters.html dashboard.css filters.js reader.js reader.css
 var assets embed.FS
 var page = template.Must(template.ParseFS(assets, "page.html"))
 
@@ -295,6 +295,8 @@ func main() {
 		hosts = append(hosts, strings.ToLower(value))
 		return nil
 	})
+	clusterView := flag.Bool("clusters", false, "serve /clusters from the hub API, as this pod's service account")
+	trustUser := flag.Bool("trust-forwarded-user", false, "take the signed-in user from X-Forwarded-User; only behind oauth-proxy, which overwrites it")
 	reload := flag.Duration("reload", 0, "re-read -manifest and -results this often, keeping the last good snapshot on error (0 = never)")
 	ship := map[string]string{}
 	flag.Func("shipped", "trusted previous shipped build for version, e.g. x.y.z=x.y.previous-n (repeatable)", func(value string) error {
@@ -347,6 +349,16 @@ func main() {
 	if *reload > 0 {
 		go snap.every(*reload)
 	}
+	cl := &clusters{trustUser: *trustUser, now: time.Now}
+	if *clusterView {
+		if cl.api, err = inClusterAPI(); err != nil {
+			log.Fatal(err)
+		}
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/clusters", cl)
+	mux.Handle("/clusters/", cl)
+	mux.Handle("/", snap)
 	log.Printf("Release dashboard: http://%s", addr)
-	log.Fatal((&http.Server{Addr: addr, Handler: localDashboard(snap, hosts...), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
+	log.Fatal((&http.Server{Addr: addr, Handler: localDashboard(mux, hosts...), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
 }
