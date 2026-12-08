@@ -1,0 +1,16 @@
+[
+"rp_test.go::Test_ResourceProxy_HTTP",
+"rp_test.go::Test_ResourceProxy_Subresources",
+"spire_test.go::Test_AgentsConnectWhenSPIREIsEnabled",
+"terminal_test.go::Test_SPIRE_Terminal",
+"tls_hot_reload_test.go::Test_AgentExitsOnInvalidClientCertificate",
+"tls_hot_reload_test.go::Test_AgentExitsOnInvalidClientCertificateFile",
+"tls_hot_reload_test.go::Test_AgentExitsOnInvalidRootCA",
+"tls_hot_reload_test.go::Test_AgentExitsOnInvalidRootCAFile",
+"tls_hot_reload_test.go::Test_AgentUsesRenewedClientCertificateWithoutRestart",
+"tls_hot_reload_test.go::Test_AgentUsesSwappedClientCertificateFileWithoutRestart",
+"tls_hot_reload_test.go::Test_PrincipalFailsOnBadReload",
+"tls_hot_reload_test.go::Test_ReloadCAByFilePath",
+"tls_hot_reload_test.go::Test_ReloadServerCertByFilePath",
+"websocket_test.go::Test_WithHTTP1Downgrade"
+]

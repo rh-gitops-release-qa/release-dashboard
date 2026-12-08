@@ -207,7 +207,7 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
       <div><span class="chip st-smoke">Smoke</span><span>The feature is touched but nothing real is asserted. For security settings, "still works with it on" counts as smoke.</span></div>
       <div><span class="chip st-none">None</span><span>No test runs in our release pipeline. Tests may exist upstream or as unit tests; the feature row lists them.</span></div>
     </div>
-    <p class="note">"In our pipeline" means the release pipeline that validates every GitOps build (catalog <span class="mono">.tekton/test-image</span>): product Ginkgo suites, UI, upgrade, Argo CD upstream e2e and the Rollouts phases. Unit tests and upstream suites we don't run are listed but don't count.</p>
+    <p class="note">"In our pipeline" means the pipelines that validate GitOps builds: the catalog release pipeline (<span class="mono">.tekton/test-image</span>: product Ginkgo suites, UI, upgrade, Argo CD upstream e2e and the Rollouts phases) plus the downstream-CI Argo CD Agent e2e run. Unit tests and upstream suites we don't run are listed but don't count.</p>
   </section>
 
   <section aria-labelledby="exp-h" style="display:grid;gap:14px">
@@ -531,9 +531,9 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
   window.addEventListener('hashchange', openHash);
 
   document.getElementById('caveats').innerHTML = [
-    'Rollouts: the source matrix counted the upstream argo-rollouts e2e as not run, but our Rollouts phase 2 runs it. ' + D.corrected + ' features were raised to behaviour here and are tagged "Corrected". The few tests that phase skips on Rollouts 1.10 are not subtracted.',
+    'Rollouts: the source matrix counted the upstream argo-rollouts e2e as not run, but our Rollouts phase 2 runs it. ' + (D.corrected - (D.corrected_agent || 0)) + ' features were raised to behaviour here and are tagged "Corrected". The few tests that phase skips on Rollouts 1.10 are not subtracted.',
     'UI: the 13 Playwright tests are configured to run, but the UI suite has not yet run a spec on the release runner (GITOPS-12360). ' + D.ui_only + ' features get their behaviour credit only from UI specs; they say so when opened.',
-    'Argo CD Agent: the separate downstream-CI agent test run is not counted yet, so agent coverage is understated. GITOPS-12349 brings it into the release pipeline.',
+    'Argo CD Agent: the upstream argocd-agent e2e (v0.11.1, 147 tests) runs against product builds in the separate downstream-CI agent pipeline, not the catalog release pipeline. This page counts it as running, assuming in-cluster mode (ARGOCD_AGENT_IN_CLUSTER=true), in which 133 tests run and 14 skip themselves. ' + (D.corrected_agent || 0) + ' agent features were raised on that basis; they are tagged "Corrected". The exact subset that pipeline runs is not yet checked (GITOPS-12349).',
     'Mapping confidence: rows graded by reading the product tests had no errors in a spot check, but 25% of the spot-checked medium-confidence rows (upstream name matches, unit-test matches) were wrong. Treat medium rows as leads.',
     '"Runs in our pipeline" is taken from the pipeline configuration, not from test results. It doesn\'t mean the test passes.',
     '1.23 features come from the 1.23 release-notes draft and open docs pull requests, which may still change.',

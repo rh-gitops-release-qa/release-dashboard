@@ -26,16 +26,21 @@ def find(repo, fname, spec, tags):
     want_run = not any(k in tags for k in ('not-in-pipeline','skipped','upstream-only'))
     m.sort(key=lambda c: (c['runs_in_our_pipeline'].startswith('yes') != want_run))
     return m[0]
-def run_status(s, repo):
+AGENT_SKIPS = set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'agent-incluster-skips.json'))))
+def run_status(s, repo, path='', spec=''):
     s = s.strip()
     if repo == 'argo-rollouts': return 'runs', 'Runs in the Rollouts phase 2 (matrix said not run; corrected)'
+    if repo == 'argocd-agent':
+        key = os.path.basename(path) + '::' + spec.split(' > ')[-1].strip()
+        if key in AGENT_SKIPS: return 'skipped', 'Skips itself when run against an installed product (ARGOCD_AGENT_IN_CLUSTER=true)'
+        return 'runs', 'Runs in the downstream-CI agent pipeline (argo-agent-test), assumed in-cluster mode; corrected'
     if s.startswith('yes'): return 'runs', s
     if s.startswith('skipped'): return 'skipped', s
     return 'not-run', s
 def ui(file): return 'ui-e2e' in file
 matrix = list(csv.DictReader(open(f'{G}/matrix.csv')))
 RANK = {'none':0,'smoke':1,'config-only':2,'behaviour':3}
-features = []; corrected = 0; ui_only = 0
+features = []; corrected = 0; corrected_agent = 0; ui_only = 0
 for m in matrix:
     tests = []
     for part in [p.strip() for p in m['tests'].split(' ; ') if p.strip()]:
@@ -52,7 +57,7 @@ for m in matrix:
         t = find(repo, fname, spec, tags)
         level = t['test_level'] if t else ('unit' if 'unit' in tags else '')
         if t:
-            status, why = run_status(t['runs_in_our_pipeline'], repo); path, line = t['file'], t['line']
+            status, why = run_status(t['runs_in_our_pipeline'], repo, t['file'], t['spec']); path, line = t['file'], t['line']
         else:
             status = 'skipped' if 'skipped' in tags else ('not-run' if ('not-in-pipeline' in tags or 'upstream' in tags) else 'unknown'); why=''; path, line = fname, ''
             if repo == 'argo-rollouts': status, why = 'runs', 'Runs in the Rollouts phase 2 (corrected)'
@@ -66,7 +71,10 @@ for m in matrix:
     new = inv_rank[max(best, RANK.get(orig,0)) if orig in RANK else best]
     corr = ''
     if orig in RANK and RANK[new] > RANK[orig]:
-        corr = f'Raised from {orig}: upstream argo-rollouts e2e runs in phase 2'; corrected += 1
+        src = {t['r'] for t in tests if t['run'] == 'runs' and RANK[t['st']] == RANK[new]}
+        why_src = 'upstream argo-rollouts e2e runs in phase 2' if 'argo-rollouts' in src else 'argocd-agent e2e runs in the downstream-CI agent pipeline'
+        corr = f'Raised from {orig}: {why_src}'; corrected += 1
+        if 'argocd-agent' in src: corrected_agent += 1
     # UI-only behaviour: in-pipeline behaviour comes only from UI specs
     nonui = max([RANK[t['st']] for t in tests if t['run']=='runs' and not t['ui']] or [0])
     uionly = new == 'behaviour' and nonui < 3 and any(t['ui'] and t['run']=='runs' and t['st']=='behaviour' for t in tests)
@@ -112,8 +120,8 @@ for t in inv:
     g = re.match(r'^(Test[A-Za-z0-9_]+)', t['spec'].split(' > ')[-1].strip())
     if g: names[g.group(1)].add(t['repo'] + ':' + t['file'])
 amb = sorted(k for k, v in names.items() if len(v) > 1)
-data = dict(features=features, jira=summ, corrected=corrected, ui_only=ui_only, amb=amb)
+data = dict(features=features, jira=summ, corrected=corrected, corrected_agent=corrected_agent, ui_only=ui_only, amb=amb)
 json.dump(data, open(OUT,'w'), separators=(',',':'))
-print(len(features), 'features;', sum(len(f['tests']) for f in features), 'test refs; corrected', corrected, '; ui-only behaviour rows', ui_only, '; size', os.path.getsize(OUT))
+print('agent raised', corrected_agent); print(len(features), 'features;', sum(len(f['tests']) for f in features), 'test refs; corrected', corrected, '; ui-only behaviour rows', ui_only, '; size', os.path.getsize(OUT))
 print('unit aggregates', sum(1 for f in features for t in f['tests'] if t['lv']=='unit' and not t['l'])); print('unknown-status tests', sum(1 for f in features for t in f['tests'] if t['run']=='unknown'), '; no-url', sum(1 for f in features for t in f['tests'] if not t['u']))
 print('keys', sorted(allkeys))
