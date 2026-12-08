@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -63,5 +64,27 @@ func TestVersionDiffAndSourceLinks(t *testing.T) {
 	d := Delta{Before: Component{Ref: "main"}, After: Component{Ref: "stable"}}
 	if d.VersionSummary() != "Version not recorded · Source ref main → stable" {
 		t.Fatal(d.VersionSummary())
+	}
+}
+
+func TestTraceabilityPage(t *testing.T) {
+	h := localDashboard(http.HandlerFunc(serveTraceability))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "http://127.0.0.1/traceability", nil))
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "<title>GitOps 1.23 Test Traceability</title>") {
+		t.Fatalf("GET /traceability: %d, title missing", rec.Code)
+	}
+	if got := rec.Header().Get("Content-Type"); got != "text/html; charset=utf-8" {
+		t.Errorf("Content-Type %q", got)
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("POST", "http://127.0.0.1/traceability", nil))
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("POST /traceability: %d, want 405", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "http://evil.example/traceability", nil))
+	if rec.Code != http.StatusForbidden {
+		t.Errorf("foreign Host: %d, want 403", rec.Code)
 	}
 }

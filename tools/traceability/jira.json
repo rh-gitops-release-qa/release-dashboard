@@ -1,0 +1,202 @@
+{
+"GITOPS-12376": {
+"type": "Task",
+"summary": "Run the GitOps Promoter upstream e2e against product builds"
+},
+"GITOPS-12375": {
+"type": "Story",
+"summary": "The operator works with MEMORY_OPTIMIZATION_ENABLED"
+},
+"GITOPS-12374": {
+"type": "Story",
+"summary": "Remote Redis and remote repo-server work"
+},
+"GITOPS-12373": {
+"type": "Task",
+"summary": "Smoke-test the CLI binaries we ship"
+},
+"GITOPS-12372": {
+"type": "Story",
+"summary": "argocd core mode works as documented"
+},
+"GITOPS-12371": {
+"type": "Story",
+"summary": "Infra-node placement puts GitOps workloads on infra nodes"
+},
+"GITOPS-12370": {
+"type": "Story",
+"summary": "must-gather collects every Argo CD instance"
+},
+"GITOPS-12369": {
+"type": "Story",
+"summary": "Uninstall and reinstall follow the documented procedure"
+},
+"GITOPS-12368": {
+"type": "Story",
+"summary": "Metrics are scraped and the documented alerts fire"
+},
+"GITOPS-12367": {
+"type": "Story",
+"summary": "Round-robin sharding distributes clusters across controller shards"
+},
+"GITOPS-12366": {
+"type": "Story",
+"summary": "Sync windows block and allow syncs as configured"
+},
+"GITOPS-12364": {
+"type": "Story",
+"summary": "Cluster-scoped instances can do exactly what their permissions allow"
+},
+"GITOPS-12363": {
+"type": "Story",
+"summary": "ApplicationSets in any namespace: glob and regex namespace selection"
+},
+"GITOPS-12362": {
+"type": "Story",
+"summary": "Login through a Dex connector works and maps groups"
+},
+"GITOPS-12361": {
+"type": "Story",
+"summary": "Repository TLS certificates and SSH known hosts are enforced"
+},
+"GITOPS-12358": {
+"type": "Task",
+"summary": "Make the feature-to-test matrix a repeatable per-release report"
+},
+"GITOPS-12357": {
+"type": "Story",
+"summary": "v1alpha1 ArgoCD objects pass through conversion during the upgrade"
+},
+"GITOPS-12356": {
+"type": "Story",
+"summary": "Security state survives the upgrade"
+},
+"GITOPS-12355": {
+"type": "Story",
+"summary": "Upgrade from the lowest supported Y-stream to the new release"
+},
+"GITOPS-12354": {
+"type": "Story",
+"summary": "Promoter breaking CRD changes (v0.35 \u2192 v0.49) survive the upgrade"
+},
+"GITOPS-12353": {
+"type": "Story",
+"summary": "The console plugin moves to the operator namespace, and the old resources are cleaned up"
+},
+"GITOPS-12352": {
+"type": "Story",
+"summary": "Assert the 1.23 Go-runtime limits injection after upgrade"
+},
+"GITOPS-12351": {
+"type": "Story",
+"summary": "Managed and autonomous app delivery"
+},
+"GITOPS-12347": {
+"type": "Story",
+"summary": "Notifications from a source namespace are delivered"
+},
+"GITOPS-12346": {
+"type": "Story",
+"summary": "respectRBAC: strict stops watching resources the controller can't list"
+},
+"GITOPS-12345": {
+"type": "Story",
+"summary": "NetworkPolicies block and allow the documented traffic"
+},
+"GITOPS-12344": {
+"type": "Story",
+"summary": "Image Updater namespace restriction (GITOPS-11825) has a negative test"
+},
+"GITOPS-12343": {
+"type": "Story",
+"summary": "AppSet tokenRef strict mode and SCM allowlist deny out-of-policy generators"
+},
+"GITOPS-12342": {
+"type": "Story",
+"summary": "External OIDC login through spec.oidcConfig"
+},
+"GITOPS-12341": {
+"type": "Story",
+"summary": "Webhook secrets: signed accepted, forged rejected"
+},
+"GITOPS-12340": {
+"type": "Story",
+"summary": "Local users: token use, expiry, renewal and removal"
+},
+"GITOPS-12339": {
+"type": "Story",
+"summary": "RBAC and disableAdmin configured through the CR are enforced"
+},
+"GITOPS-12337": {
+"type": "Story",
+"summary": "repo-server certificate verification rejects an untrusted certificate"
+},
+"GITOPS-12336": {
+"type": "Story",
+"summary": "Redis TLS refuses plaintext, and an HA instance completes its rollout"
+},
+"GITOPS-12335": {
+"type": "Story",
+"summary": "Opt-out from the central TLS profile"
+},
+"GITOPS-12334": {
+"type": "Story",
+"summary": "Handshake test for the central TLS profile on every GitOps endpoint"
+},
+"GITOPS-12332": {
+"type": "Task",
+"summary": "Triage the TestBackupExportImport skip: file a Bug or justify the skip"
+},
+"GITOPS-12331": {
+"type": "Task",
+"summary": "Re-check \"external API\" skips for ApplicationSet generators"
+},
+"GITOPS-12330": {
+"type": "Task",
+"summary": "Run the Argo CD GPG / Source Integrity e2e against the product"
+},
+"GITOPS-12326": {
+"type": "Task",
+"summary": "Apply skip-sequential.txt on HyperShift slots only"
+},
+"GITOPS-12325": {
+"type": "Task",
+"summary": "Anchor the Argo CD skip patterns and fail on dead ones"
+},
+"GITOPS-12324": {
+"type": "Epic",
+"summary": "Argo CD Agent (GA) behaviour coverage on product builds"
+},
+"GITOPS-12218": {
+"type": "Task",
+"summary": "[Test execution] - Installation, Ginkgo | xKS (EKS)"
+},
+"GITOPS-12217": {
+"type": "Task",
+"summary": "[Test execution] - Installation, Ginkgo | xKS (KinD)"
+},
+"GITOPS-12216": {
+"type": "Task",
+"summary": "[Test execution] - Installation, Ginkgo | xKS (GKE)"
+},
+"GITOPS-12195": {
+"type": "Task",
+"summary": "[Test execution] - Installation, Ginkgo | xKS (k3d)"
+},
+"GITOPS-12099": {
+"type": "Epic",
+"summary": "Add OpenShift GitOps e2e coverage for Image Updater"
+},
+"GITOPS-12097": {
+"type": "Feature",
+"summary": "Enhance Image Updater e2e testing"
+},
+"GITOPS-11614": {
+"type": "Epic",
+"summary": "Playwright UI Automation: Admin Console GitOps Plugin"
+},
+"GITOPS-11613": {
+"type": "Feature",
+"summary": "Implement Playwright UI Test Automation for Admin Console GitOps Plugin"
+}
+}

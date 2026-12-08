@@ -1,0 +1,546 @@
+<title>GitOps 1.23 Test Traceability</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: a test-plan ledger. Summary first (what share of documented features is proven), then one searchable row per feature that opens into its evidence. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --sunk: #eef1f3;
+  --fg: #1b2329;
+  --muted: #5a6670;
+  --line: #d9dee2;
+  --accent: #0d6b77;
+  --accent-soft: #dcefF1;
+  --s-beh: #1e7a46;  --s-beh-bg: #dff2e6;
+  --s-cfg: #8a5a00;  --s-cfg-bg: #fbeccb;
+  --s-smk: #a5481c;  --s-smk-bg: #fbe2d5;
+  --s-non: #b3261e;  --s-non-bg: #f9dedc;
+  --s-own: #5a6670;  --s-own-bg: #e6e9ec;
+  --focus: #0d6b77;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171b; --surface: #1a2126; --sunk: #151b1f; --fg: #e4e9ec; --muted: #9aa7b0; --line: #2d373e;
+    --accent: #5cc3cf; --accent-soft: #163a3f;
+    --s-beh: #6fd39a; --s-beh-bg: #17372a; --s-cfg: #e8b75a; --s-cfg-bg: #3a2e14; --s-smk: #f09a6f; --s-smk-bg: #3d2418;
+    --s-non: #f2867e; --s-non-bg: #3d1d1b; --s-own: #9aa7b0; --s-own-bg: #252e34; --focus: #5cc3cf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171b; --surface: #1a2126; --sunk: #151b1f; --fg: #e4e9ec; --muted: #9aa7b0; --line: #2d373e;
+  --accent: #5cc3cf; --accent-soft: #163a3f;
+  --s-beh: #6fd39a; --s-beh-bg: #17372a; --s-cfg: #e8b75a; --s-cfg-bg: #3a2e14; --s-smk: #f09a6f; --s-smk-bg: #3d2418;
+  --s-non: #f2867e; --s-non-bg: #3d1d1b; --s-own: #9aa7b0; --s-own-bg: #252e34; --focus: #5cc3cf;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; max-width: 72ch; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.mono { font-family: var(--font-mono); font-size: 0.86em; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+header { display: grid; gap: 10px; }
+.scope { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); }
+.scope span b { color: var(--fg); font-weight: 500; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+
+/* Summary */
+.headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.stat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 6px; background: var(--sunk); border-left: 4px solid var(--c, var(--line)); }
+.stat .n { font-family: var(--font-head); font-size: 1.9rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .l { font-size: 0.83rem; color: var(--muted); }
+.bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: var(--sunk); }
+.bar i { display: block; height: 100%; }
+.b-beh { background: var(--s-beh); } .b-cfg { background: var(--s-cfg); } .b-smk { background: var(--s-smk); } .b-non { background: var(--s-non); opacity: 0.85; }
+.num { text-align: right; }
+.scroll-x { overflow-x: auto; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; font-size: 0.87rem; }
+.legend div { display: flex; gap: 10px; align-items: flex-start; }
+.callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.callout { padding: 12px 14px; border-radius: 6px; background: var(--accent-soft); font-size: 0.88rem; display: grid; gap: 6px; }
+.callout b { font-weight: 600; }
+.callout button { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; justify-self: start; }
+.callout button:hover { text-decoration: underline; }
+
+/* Chips */
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; white-space: nowrap; line-height: 1.6; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st-behaviour { color: var(--s-beh); background: var(--s-beh-bg); }
+.st-config-only { color: var(--s-cfg); background: var(--s-cfg-bg); }
+.st-smoke { color: var(--s-smk); background: var(--s-smk-bg); }
+.st-none { color: var(--s-non); background: var(--s-non-bg); }
+.st-owned { color: var(--s-own); background: var(--s-own-bg); }
+.tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tag.sec { color: var(--s-non); border-color: currentColor; }
+.tag.fix { color: var(--accent); border-color: currentColor; }
+
+/* Explorer */
+.controls { display: grid; gap: 12px; }
+.row1 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.search { flex: 1 1 280px; min-width: 0; padding: 9px 12px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
+select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); max-width: 100%; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.toggle { font: inherit; font-size: 0.82rem; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.clear { all: unset; cursor: pointer; color: var(--accent); font-size: 0.85rem; }
+.list { display: grid; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.item { border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 10px 14px; }
+.item > summary::-webkit-details-marker { display: none; }
+.item > summary:hover { background: var(--sunk); }
+.item[open] > summary { background: var(--sunk); }
+.fid { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
+.fname { min-width: 0; display: grid; gap: 2px; }
+.fname .t { font-weight: 500; overflow-wrap: anywhere; }
+.fname .m { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.fright { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+.detail { padding: 6px 18px 20px; display: grid; gap: 16px; border-top: 1px dashed var(--line); background: var(--surface); }
+.kv { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 6px 16px; font-size: 0.9rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.gap { border-left: 3px solid var(--s-non); padding: 8px 12px; background: var(--sunk); border-radius: 0 6px 6px 0; display: grid; gap: 6px; font-size: 0.9rem; }
+.gap.b-filed { border-color: var(--accent); }
+.gap.b-owned { border-color: var(--accent); }
+.gap.b-accept, .gap.b-drop { border-color: var(--s-own); }
+.jira { display: grid; gap: 3px; }
+.gtests > summary { cursor: pointer; color: var(--accent); font-weight: 500; font-size: 0.88rem; }
+.gtests .tl { margin-top: 6px; }
+.gtests .tl li { border-color: var(--line); }
+.jira a { font-family: var(--font-mono); font-size: 0.84rem; }
+.tests h4 { margin: 4px 0 6px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.tl { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.tl li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.87rem; }
+.tl li:last-child { border-bottom: 0; }
+.tl .where { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.tl .why { font-size: 0.78rem; color: var(--muted); }
+.more { all: unset; cursor: pointer; color: var(--accent); font-size: 0.85rem; padding-top: 4px; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.caveats { display: grid; gap: 8px; font-size: 0.9rem; padding-left: 1.1rem; margin: 0; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.tree { display: grid; gap: 10px; }
+details.area { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.area > summary, .grp > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; }
+.area > summary::-webkit-details-marker, .grp > summary::-webkit-details-marker { display: none; }
+.area > summary { padding: 14px 16px; }
+.area > summary:hover, .grp > summary:hover { background: var(--sunk); }
+.nm { display: grid; gap: 2px; min-width: 0; }
+.nm .t { display: flex; align-items: center; gap: 8px; }
+.nm .t::before { content: ""; flex: none; width: 0; height: 0; border-left: 6px solid var(--muted); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; transition: transform 120ms ease; }
+details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
+.area > summary .nm .t { font-family: var(--font-head); font-weight: 600; font-size: 1.08rem; }
+.area > summary .nm .d { font-size: 0.84rem; color: var(--muted); padding-left: 14px; }
+.grp { border-top: 1px solid var(--line); }
+.area-tickets { border-top: 1px solid var(--line); padding: 12px 16px 12px 30px; display: grid; gap: 6px; background: var(--sunk); font-size: 0.87rem; }
+.area-tickets ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.area-tickets li { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .area-tickets { padding-left: 16px; } }
+.grp > summary { padding: 10px 16px 10px 30px; }
+.grp > summary .nm .t { font-weight: 600; font-size: 0.95rem; }
+.grp-body { border-top: 1px solid var(--line); margin-left: 30px; border-left: 2px solid var(--line); }
+.grp-body .item:last-child { border-bottom: 0; }
+.rollup { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rollup .bar { width: 150px; height: 10px; }
+.rollup b { color: var(--fg); font-weight: 600; }
+.rollup .showing { color: var(--accent); }
+@media (max-width: 640px) {
+  .area > summary, .grp > summary { grid-template-columns: 1fr; }
+  .rollup { justify-content: flex-start; padding-left: 14px; }
+  .grp-body { margin-left: 10px; }
+  .grp > summary { padding-left: 18px; }
+}
+@media (max-width: 640px) {
+  .item > summary { grid-template-columns: 3.6rem minmax(0, 1fr); }
+  .fright { grid-column: 2; justify-content: flex-start; }
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { margin-top: 6px; }
+  .tl li { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) { .item > summary { transition: background 120ms ease; } }
+@media (prefers-reduced-motion: reduce) { .nm .t::before { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">__BACKLINK__Red Hat OpenShift GitOps · release QE</div>
+    <h1>How each documented feature of GitOps 1.23 is tested</h1>
+    <p class="muted">Every feature the product documentation promises, the tests that exercise it, whether those tests run in our release pipeline, and how strongly they check the documented behaviour. Where a feature isn't tested well enough, the Jira ticket that closes the gap.</p>
+    <div class="scope">
+      <span>Snapshot <b>2026-12-08</b></span>
+      <span>Docs <b>GitOps 1.22 + 1.23 release-notes draft</b></span>
+      <span>Operator <b>release-1.23 @ ecee9d63</b></span>
+      <span>Argo CD <b>v3.6.4</b></span>
+      <span>Pipeline <b>catalog main @ 93f97e57</b></span>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="sum-h">
+    <div style="display:grid;gap:4px">
+      <h2 id="sum-h">Where we stand</h2>
+      <p class="muted" id="sum-sub"></p>
+    </div>
+    <div class="headline" id="headline"></div>
+    <div class="bar" id="overall-bar" role="img"></div>
+    <div class="callouts" id="callouts"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="leg-h">
+    <h2 id="leg-h">How to read the strength of a test</h2>
+    <div class="legend">
+      <div><span class="chip st-behaviour">Behaviour</span><span>The test observes the documented effect: a sync result, a refused login, a delivered notification, an HTTP response.</span></div>
+      <div><span class="chip st-config-only">Config only</span><span>The test checks only that a setting reached a Deployment, ConfigMap or status. The feature could still not work.</span></div>
+      <div><span class="chip st-smoke">Smoke</span><span>The feature is touched but nothing real is asserted. For security settings, "still works with it on" counts as smoke.</span></div>
+      <div><span class="chip st-none">None</span><span>No test runs in our release pipeline. Tests may exist upstream or as unit tests; the feature row lists them.</span></div>
+    </div>
+    <p class="note">"In our pipeline" means the release pipeline that validates every GitOps build (catalog <span class="mono">.tekton/test-image</span>): product Ginkgo suites, UI, upgrade, Argo CD upstream e2e and the Rollouts phases. Unit tests and upstream suites we don't run are listed but don't count.</p>
+  </section>
+
+  <section aria-labelledby="exp-h" style="display:grid;gap:14px">
+    <div style="display:grid;gap:4px">
+      <h2 id="exp-h">Coverage by product area</h2>
+      <p class="muted">Each product area splits into feature groups, and each group into features. The bar shows how strongly the features are tested in our pipeline; sort the areas with the menu. Open a feature to see its tests and tickets. Each feature has its own link, e.g. <a href="#P064">#P064</a>.</p>
+    </div>
+    <div class="controls">
+      <div class="row1">
+        <input id="q" class="search" type="search" placeholder="Search features, CR fields, tests, Jira keys…" aria-label="Search features">
+        <select id="area" aria-label="Product area"></select>
+        <select id="sort" aria-label="Sort product areas">
+          <option value="weak">Sort: weakest coverage first</option>
+          <option value="strong">Sort: strongest coverage first</option>
+          <option value="sec">Sort: most security gaps first</option>
+          <option value="size">Sort: most features first</option>
+          <option value="product">Sort: product order</option>
+        </select>
+        <button class="toggle" id="t-prod" aria-pressed="false" title="Only features from the product documentation and release notes; hides upstream-inherited features and CR-field-only rows">Product docs only</button>
+      </div>
+      <div class="toggles" role="group" aria-label="Filter">
+        <span class="count" style="margin-right:4px">In our pipeline:</span>
+        <button class="toggle" data-st="behaviour" aria-pressed="false" id="t-beh">Behaviour</button>
+        <button class="toggle" data-st="config-only" aria-pressed="false" id="t-cfg">Config only</button>
+        <button class="toggle" data-st="smoke" aria-pressed="false" id="t-smk">Smoke</button>
+        <button class="toggle" data-st="none" aria-pressed="false" id="t-non">None</button>
+        <span style="width:8px"></span>
+        <button class="toggle" id="t-sec" aria-pressed="false">Security</button>
+        <button class="toggle" id="t-jira" aria-pressed="false">Has a Jira ticket</button>
+        <button class="toggle" id="t-upg" aria-pressed="false">Checked after upgrade</button>
+      </div>
+      <div class="row1"><span class="count" id="count"></span><button class="clear" id="clear">Clear filters</button><button class="clear" id="expand">Expand all</button><button class="clear" id="collapse">Collapse all</button></div>
+    </div>
+    <div class="tree" id="tree"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="cav-h">
+    <h2 id="cav-h">Known limits of this snapshot</h2>
+    <ul class="caveats" id="caveats"></ul>
+  </section>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var F = D.features, J = D.jira || {};
+  var LABEL = { 'behaviour': 'Behaviour', 'config-only': 'Config only', 'smoke': 'Smoke', 'none': 'None', 'owned': 'Owned elsewhere' };
+  var COMP = { operator: 'Operator', argocd: 'Argo CD', rollouts: 'Rollouts', agent: 'Argo CD Agent', 'image-updater': 'Image Updater', applicationset: 'ApplicationSet', 'console-plugin': 'Console plugin', promoter: 'GitOps Promoter', auth: 'Auth & SSO', install: 'Install', security: 'Security', cli: 'CLIs', observability: 'Observability', upgrade: 'Upgrade', notifications: 'Notifications', common: 'Common', 'owned-elsewhere': 'Owned elsewhere' };
+  var BUCKET = { filed: 'Ticket filed for FY2027Q1', owned: 'Covered by another team\'s ticket', verify: 'Verify first: likely already tested', accept: 'Config check is enough for this field', drop: 'No test planned', later: 'Backlog, reviewed each release', 'new': 'Ticket filed for FY2027Q1' };
+  var RUN = { runs: 'Runs in our pipeline', skipped: 'Skipped in our pipeline', 'not-run': 'Not run by our pipeline' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function chip(st) { return '<span class="chip st-' + st + '">' + esc(LABEL[st] || st) + '</span>'; }
+  var inScope = F.filter(function (f) { return f.pipe !== 'owned'; });
+  var byId = {}; F.forEach(function (f) { byId[f.id] = f; });
+  var PRODUCT = { 'product-docs': 1, 'release-notes': 1 };
+  function counts(list) { var c = { behaviour: 0, 'config-only': 0, smoke: 0, none: 0 }; list.forEach(function (f) { if (c[f.pipe] != null) c[f.pipe]++; }); return c; }
+  function pct(n, d) { return d ? Math.round(100 * n / d) : 0; }
+  function barHTML(c, total) {
+    return ['behaviour', 'config-only', 'smoke', 'none'].map(function (k) {
+      var cls = { behaviour: 'b-beh', 'config-only': 'b-cfg', smoke: 'b-smk', none: 'b-non' }[k];
+      return c[k] ? '<i class="' + cls + '" style="width:' + (100 * c[k] / total) + '%" title="' + LABEL[k] + ': ' + c[k] + '"></i>' : '';
+    }).join('');
+  }
+  function jiraKeys(f) { var k = []; f.gaps.forEach(function (g) { g.keys.forEach(function (x) { if (k.indexOf(x) < 0) k.push(x); }); }); return k; }
+
+  // Summary (follows the "Product docs only" toggle)
+  function renderSummary(pop) {
+    var C = counts(pop), N = pop.length;
+    document.getElementById('sum-sub').textContent = N + (state.prod ? ' features from the product documentation and release notes.' : ' documented features in scope, including upstream-inherited features and CR fields.') + ' Each counts once, by the strongest test that runs in our release pipeline.';
+    var stats = [
+      ['behaviour', 'var(--s-beh)', 'tested at behaviour level in our pipeline'],
+      ['config-only', 'var(--s-cfg)', 'only checked at config level'],
+      ['smoke', 'var(--s-smk)', 'smoke only'],
+      ['none', 'var(--s-non)', 'with no test running in our pipeline']
+    ];
+    document.getElementById('headline').innerHTML = stats.map(function (s) {
+      return '<div class="stat" style="--c:' + s[1] + '"><span class="n">' + C[s[0]] + ' <span style="font-size:1rem" class="muted">(' + pct(C[s[0]], N) + '%)</span></span><span class="l">' + s[2] + '</span></div>';
+    }).join('');
+    var ob = document.getElementById('overall-bar');
+    ob.innerHTML = barHTML(C, N);
+    ob.setAttribute('aria-label', 'Behaviour ' + C.behaviour + ', config only ' + C['config-only'] + ', smoke ' + C.smoke + ', none ' + C.none + ' of ' + N);
+    var secWeak = pop.filter(function (f) { return f.sec && f.pipe !== 'behaviour'; }).length;
+    var weak = pop.filter(function (f) { return f.pipe !== 'behaviour'; });
+    var withJira = weak.filter(function (f) { return jiraKeys(f).length; }).length;
+    document.getElementById('callouts').innerHTML =
+      '<div class="callout"><b>' + secWeak + ' security features</b><span>are not verified at behaviour level in our pipeline. Most have a ticket in the TLS and authorization epics.</span><button data-go="sec">Show them</button></div>' +
+      '<div class="callout"><b>' + withJira + ' of ' + weak.length + ' weaker features</b><span>already map to a Jira ticket: FY2027Q1 work under GITOPS-11121, or another team\'s epic.</span><button data-go="jira">Show them</button></div>' +
+      '<div class="callout"><b>' + pop.filter(function (f) { return f.upg; }).length + ' features</b><span>are also checked after an operator upgrade by the configured-upgrade suite.</span><button data-go="upg">Show them</button></div>';
+  }
+
+  // Tree
+  var AREAS = (D.groups.areas || []).map(function (a) {
+    return { name: a.name, desc: a.desc, groups: a.groups.map(function (g) {
+      var fs = g.ids.map(function (id) { return byId[id]; }).filter(Boolean);
+      fs.forEach(function (f) { f._area = a.name; f._group = g.name; });
+      return { name: g.name, feats: fs };
+    }) };
+  });
+  var areaSel = document.getElementById('area');
+  areaSel.innerHTML = '<option value="">All product areas</option>' + AREAS.map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + '</option>'; }).join('');
+  var state = { q: '', area: '', prod: false, st: {}, sec: false, jira: false, upg: false };
+  var sortBy = 'weak';
+  AREAS.forEach(function (a, i) { a._i = i; a.groups.forEach(function (g, j) { g._i = j; }); });
+  function secGaps(list) { return list.filter(function (f) { return f.sec && f.pipe !== 'behaviour'; }).length; }
+  function cmp(x, y, ox, oy) {
+    if (sortBy === 'product') return ox - oy;
+    if (sortBy === 'strong') return share(y.pop) - share(x.pop) || y.pop.length - x.pop.length;
+    if (sortBy === 'sec') return secGaps(y.pop) - secGaps(x.pop) || share(x.pop) - share(y.pop);
+    if (sortBy === 'size') return y.pop.length - x.pop.length || share(x.pop) - share(y.pop);
+    return share(x.pop) - share(y.pop) || y.pop.length - x.pop.length;
+  }
+  function ticketList(list) {
+    var m = {};
+    list.forEach(function (f) { jiraKeys(f).forEach(function (k) { (m[k] = m[k] || []).push(f); }); });
+    var keys = Object.keys(m).sort(function (a, b) { return m[b].length - m[a].length || (a < b ? -1 : 1); });
+    if (!keys.length) return '<div class="area-tickets"><span class="muted">No Jira ticket is linked to features in this area yet.</span></div>';
+    return '<div class="area-tickets"><div class="eyebrow">Tickets for this area (' + keys.length + ')</div><ul>' + keys.map(function (k) {
+      var j = J[k], fs = m[k];
+      return '<li><a class="mono" href="https://redhat.atlassian.net/browse/' + k + '" target="_blank" rel="noopener">' + k + '</a> <span>' + (j ? '<span class="muted">' + esc(j.type) + ':</span> ' + esc(j.summary) : '') + '</span> <span class="muted">· ' + fs.length + ' feature' + (fs.length > 1 ? 's' : '') + ': ' + fs.slice(0, 6).map(function (f) { return '<a href="#' + esc(f.id) + '" title="' + esc(f.name) + '">' + esc(f.id) + '</a>'; }).join(', ') + (fs.length > 6 ? ' +' + (fs.length - 6) : '') + '</span></li>';
+    }).join('') + '</ul></div>';
+  }
+  F.forEach(function (f) {
+    f._hay = (f.id + ' ' + f.name + ' ' + f.cr + ' ' + f.notes + ' ' + (f._area || '') + ' ' + (f._group || '') + ' ' + f.tests.map(function (t) { return t.s + ' ' + t.f; }).join(' ') + ' ' + jiraKeys(f).join(' ')).toLowerCase();
+  });
+  function inPop(f) { return f.pipe !== 'owned' && (!state.prod || PRODUCT[f.origin]); }
+  function filtering() { return !!(state.q || state.sec || state.jira || state.upg || Object.keys(state.st).some(function (k) { return state.st[k]; })); }
+  function match(f) {
+    if (!inPop(f)) return false;
+    var sts = Object.keys(state.st).filter(function (k) { return state.st[k]; });
+    if (sts.length && sts.indexOf(f.pipe) < 0) return false;
+    if (state.sec && !f.sec) return false;
+    if (state.jira && !jiraKeys(f).length) return false;
+    if (state.upg && !f.upg) return false;
+    if (state.q) { var words = state.q.toLowerCase().split(/\s+/).filter(Boolean); for (var i = 0; i < words.length; i++) if (f._hay.indexOf(words[i]) < 0) return false; }
+    return true;
+  }
+  function share(list) { return list.length ? counts(list).behaviour / list.length : 1; }
+  function rollup(list, shown, active) {
+    var c = counts(list), n = list.length, sec = list.filter(function (f) { return f.sec && f.pipe !== 'behaviour'; }).length, keys = {};
+    list.forEach(function (f) { jiraKeys(f).forEach(function (k) { keys[k] = 1; }); });
+    var nk = Object.keys(keys).length;
+    return '<span class="rollup">' + (active ? '<span class="showing">' + shown + ' match</span>' : '') +
+      '<span><b>' + c.behaviour + '</b> of ' + n + ' at behaviour level</span>' +
+      (sec ? '<span class="tag sec" title="Security features not tested at behaviour level">' + sec + ' security gap' + (sec > 1 ? 's' : '') + '</span>' : '') +
+      (nk ? '<span>' + nk + ' ticket' + (nk > 1 ? 's' : '') + '</span>' : '') +
+      '<span class="bar" role="img" aria-label="Behaviour ' + c.behaviour + ', config only ' + c['config-only'] + ', smoke ' + c.smoke + ', none ' + c.none + '">' + barHTML(c, n) + '</span></span>';
+  }
+  var RANKF = { none: 0, smoke: 1, 'config-only': 2, behaviour: 3 };
+  function docLink(d) {
+    if (!d) return '<span class="muted">—</span>';
+    var m = d.match(/^(https?:\/\/\S+)\s*(.*)$/);
+    if (m) { var label = m[2] ? m[2].replace(/^"|"$/g, '') : m[1].replace(/^https:\/\/github.com\/openshift\/openshift-docs\/blob\/[^/]+\//, 'openshift-docs: '); return '<a href="' + esc(m[1]) + '" target="_blank" rel="noopener">' + esc(label) + '</a>'; }
+    var g = d.match(/^(argo-cd|gitops-operator):(\S+?)(,.*)?$/);
+    if (g) { var base = g[1] === 'argo-cd' ? 'https://github.com/argoproj/argo-cd/blob/v3.6.4/' : 'https://github.com/redhat-developer/gitops-operator/blob/ecee9d63/'; var p = g[2].split('#')[0]; return '<a href="' + base + esc(p) + '" target="_blank" rel="noopener">' + esc(d) + '</a>'; }
+    return '<span class="mono">' + esc(d) + '</span>';
+  }
+  var ORIGIN = { 'product-docs': 'Product docs', 'release-notes': 'Release notes', 'crd-field': 'CR fields only', upstream: 'Upstream docs', 'owned-elsewhere': 'Owned elsewhere' };
+  function testLi(t, showRun) {
+    var where = t.u ? '<a href="' + esc(t.u) + '" target="_blank" rel="noopener">' + esc(t.r + ': ' + t.f + (t.l ? ':' + t.l : '')) + '</a>' : esc(t.r + ': ' + t.f);
+    var lv = t.lv === 'unit' ? 'unit' : (t.lv === 'e2e-product' ? 'product e2e' : (t.lv === 'e2e-upstream' ? 'upstream e2e' : t.lv));
+    var extra = '';
+    if (t.ui && t.run === 'runs') extra = '<div class="why">UI spec: configured to run, but the UI suite has not run on the release runner yet (GITOPS-12360).</div>';
+    else if (t.why && t.run !== 'runs') extra = '<div class="why">' + esc(t.why) + '</div>';
+    else if (t.why && /corrected/.test(t.why)) extra = '<div class="why">' + esc(t.why) + '</div>';
+    var rs = showRun ? ' · <b>' + esc({ runs: 'runs', skipped: 'skipped', 'not-run': 'not run' }[t.run] || t.run) + '</b>' : '';
+    return '<li><div>' + chip(t.st) + '</div><div><div>' + esc(t.s) + '</div><div class="where">' + where + ' · ' + esc(lv) + rs + '</div>' + extra + '</div></li>';
+  }
+  // Index test names mentioned in gap explanations: product test numbers (1-143) and Go test functions (TestFoo).
+  function testKeys(t) {
+    var k = [], b = (t.f || '').split('/').pop(), m = b.match(/^(1-\d{3})_/);
+    if (m) k.push(m[1]);
+    var s = (t.s || '').split(' > ').pop(), g = s.match(/^(Test[A-Za-z0-9_]+)/);
+    if (g) k.push(g[1]);
+    return k;
+  }
+  var NAME = {}, AMB = {}; (D.amb || []).forEach(function (k) { AMB[k] = 1; });
+  F.forEach(function (f) { f.tests.forEach(function (t) { if (!t.u) return; testKeys(t).forEach(function (k) { (NAME[k] = NAME[k] || []).push(t); }); }); });
+  function pickTest(name, local) {
+    for (var i = 0; i < local.length; i++) if (testKeys(local[i]).indexOf(name) >= 0) return local[i];
+    if (AMB[name]) return null;
+    var g = NAME[name]; return g ? g[0] : null;
+  }
+  function linkify(text, local) {
+    return esc(text).replace(/\b(1-\d{3}|Test[A-Z][A-Za-z0-9_]+)\b/g, function (m) {
+      var t = pickTest(m, local); return t ? '<a href="' + esc(t.u) + '" target="_blank" rel="noopener" title="' + esc(t.r + ': ' + t.f) + '">' + m + '</a>' : m;
+    });
+  }
+  function gapTests(g) {
+    var seen = {}, out = [];
+    g.fids.forEach(function (id) { var f = byId[id]; if (!f) return; f.tests.forEach(function (t) {
+      var k = t.r + '|' + t.f + '|' + t.s; if (seen[k]) return; seen[k] = 1; out.push(t);
+    }); });
+    var R = { behaviour: 0, 'config-only': 1, smoke: 2, none: 3 }, O = { runs: 0, skipped: 1, 'not-run': 2 };
+    out.sort(function (a, b) { return (O[a.run] - O[b.run]) || (R[a.st] - R[b.st]) || ((a.lv === 'unit') - (b.lv === 'unit')); });
+    return out;
+  }
+  function detail(f) {
+    var h = '<dl class="kv">';
+    h += '<dt>Documented in</dt><dd>' + docLink(f.doc) + ' <span class="muted">(' + esc(ORIGIN[f.origin] || f.origin) + ', ' + esc(f.ver) + ')</span></dd>';
+    if (f.cr) h += '<dt>CR fields</dt><dd class="mono">' + esc(f.cr) + '</dd>';
+    h += '<dt>In our pipeline</dt><dd>' + chip(f.pipe) + (f.corr ? ' <span class="tag fix">' + esc(f.corr) + '</span>' : '') + '</dd>';
+    h += '<dt>Best test anywhere</dt><dd>' + chip(f.any) + ' <span class="muted">' + f.n_e2e + ' e2e, ' + f.n_unit + ' unit</span></dd>';
+    h += '<dt>After an upgrade</dt><dd>' + (f.upg ? chip(f.upg) + ' <span class="muted">checked by the configured-upgrade suite</span>' : '<span class="muted">Not checked</span>') + '</dd>';
+    h += '<dt>Mapping confidence</dt><dd>' + (f.conf === 'high' ? 'High: tests read and graded by hand' : 'Medium: matched by name or field; treat as a lead') + '</dd>';
+    if (f.notes) h += '<dt>Notes</dt><dd>' + esc(f.notes) + '</dd>';
+    h += '</dl>';
+    if (f.uionly) h += '<p class="note">The behaviour-level credit for this feature comes only from UI specs, which have not run on the release runner yet (GITOPS-12360).</p>';
+    f.gaps.forEach(function (g) {
+      h += '<div class="gap b-' + esc(g.bucket) + '"><div><b>Gap #' + g.rank + ':</b> ' + esc(g.title) + '</div><div class="muted">' + esc(BUCKET[g.bucket] || g.bucket) + (g.keys.length ? '' : ': ' + esc(g.target)) + '</div>';
+      var gt = gapTests(g);
+      if (g.why && !/^auto-ranked/.test(g.why)) h += '<div>' + linkify(g.why, gt) + '</div>';
+      var others = g.fids.filter(function (id) { return id !== f.id && byId[id]; });
+      if (others.length) h += '<div class="muted">Also covers: ' + others.map(function (id) { return '<a href="#' + esc(id) + '">' + esc(id) + '</a> ' + esc(byId[id].name); }).join('; ') + '</div>';
+      if (g.keys.length) h += '<div class="jira">' + g.keys.map(function (k) { var j = J[k]; return '<div><a href="https://redhat.atlassian.net/browse/' + k + '" target="_blank" rel="noopener">' + k + '</a> ' + (j ? '<span class="muted">' + esc(j.type) + ':</span> ' + esc(j.summary) : '') + '</div>'; }).join('') + '</div>';
+      var e2e = gt.filter(function (t) { return t.lv !== 'unit'; }), unit = gt.filter(function (t) { return t.lv === 'unit'; });
+      if (gt.length) {
+        var nrun = gt.filter(function (t) { return t.run === 'runs'; }).length;
+        h += '<details class="gtests"><summary>Existing tests for this gap: ' + e2e.length + ' e2e' + (unit.length ? ', ' + unit.length + ' unit file' + (unit.length > 1 ? 's' : '') : '') + ' (' + nrun + ' run in our pipeline)</summary>' +
+             '<ul class="tl">' + gt.map(function (t) { return testLi(t, true); }).join('') + '</ul></details>';
+      } else {
+        h += '<div class="muted">No existing test for this gap in any repository we checked.</div>';
+      }
+      h += '</div>';
+    });
+    var groups = { runs: [], skipped: [], 'not-run': [] };
+    f.tests.forEach(function (t) { (groups[t.run] || groups['not-run']).push(t); });
+    h += '<div class="tests">';
+    if (!f.tests.length) h += '<p class="muted">No test found for this feature in any repository we checked.</p>';
+    ['runs', 'skipped', 'not-run'].forEach(function (k) {
+      var arr = groups[k]; if (!arr.length) return;
+      var LIM = 8;
+      h += '<h4>' + RUN[k] + ' (' + arr.length + ')</h4><ul class="tl" data-group="' + k + '">' + arr.slice(0, LIM).map(testLi).join('') + '</ul>';
+      if (arr.length > LIM) h += '<button class="more" data-more="' + k + '" data-id="' + esc(f.id) + '">Show all ' + arr.length + '</button>';
+    });
+    h += '</div>';
+    return h;
+  }
+  var listEl = document.getElementById('tree'), countEl = document.getElementById('count');
+  function render() {
+    var pop = inScope.filter(inPop), active = filtering(), total = 0;
+    renderSummary(pop);
+    var areas = AREAS.filter(function (a) { return !state.area || a.name === state.area; }).map(function (a) {
+      var groups = a.groups.map(function (g) {
+        var gp = g.feats.filter(inPop), gm = gp.filter(match);
+        return { g: g, pop: gp, m: gm };
+      }).filter(function (x) { return x.pop.length && (!active || x.m.length); });
+      var ap = [], am = [];
+      groups.forEach(function (x) { ap = ap.concat(x.pop); am = am.concat(x.m); });
+      return { a: a, groups: groups, pop: ap, m: am };
+    }).filter(function (x) { return x.pop.length && (!active || x.m.length); });
+    areas.sort(function (x, y) { return cmp(x, y, x.a._i, y.a._i); });
+    areas.forEach(function (x) { total += x.m.length; x.groups.sort(function (p, q) { return cmp(p, q, p.g._i, q.g._i); }); });
+    countEl.textContent = total + ' of ' + pop.length + ' features' + (state.area ? ' in ' + state.area : '');
+    if (!areas.length) { listEl.innerHTML = '<div class="empty">No feature matches these filters. Clear a filter or shorten the search.</div>'; return; }
+    var openArea = active || !!state.area;
+    listEl.innerHTML = areas.map(function (x) {
+      return '<details class="area"' + (openArea ? ' open' : '') + ' data-area="' + esc(x.a.name) + '"><summary><span class="nm"><span class="t">' + esc(x.a.name) + '</span><span class="d">' + esc(x.a.desc) + '</span></span>' + rollup(x.pop, x.m.length, active) + '</summary>' + ticketList(x.pop) +
+        x.groups.map(function (y) {
+          var feats = y.m.slice().sort(function (p, q) { return RANKF[p.pipe] - RANKF[q.pipe] || (p.id < q.id ? -1 : 1); });
+          return '<details class="grp"' + (active ? ' open' : '') + '><summary><span class="nm"><span class="t">' + esc(y.g.name) + '</span></span>' + rollup(y.pop, y.m.length, active) + '</summary><div class="grp-body">' + featRows(feats) + '</div></details>';
+        }).join('') + '</details>';
+    }).join('');
+  }
+  function featRows(rows) {
+    return rows.map(function (f) {
+      var run = f.tests.filter(function (t) { return t.run === 'runs'; }).length;
+      var keys = jiraKeys(f);
+      return '<details class="item" id="' + esc(f.id) + '" data-id="' + esc(f.id) + '"><summary>' +
+        '<span class="fid">' + esc(f.id) + '</span>' +
+        '<span class="fname"><span class="t">' + esc(f.name) + '</span><span class="m"><span>' + esc(ORIGIN[f.origin] || f.origin) + '</span>' +
+        (f.sec ? '<span class="tag sec">Security</span>' : '') + (f.corr ? '<span class="tag fix">Corrected</span>' : '') +
+        '<span>' + run + ' of ' + f.tests.length + ' test refs run</span>' + (keys.length ? '<span class="mono">' + esc(keys.slice(0, 2).join(' ')) + (keys.length > 2 ? ' +' + (keys.length - 2) : '') + '</span>' : '') + '</span></span>' +
+        '<span class="fright">' + chip(f.pipe) + '</span>' +
+        '</summary><div class="detail"></div></details>';
+    }).join('');
+  }
+  listEl.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.matches || !d.matches('details.item') || !d.open) return;
+    var box = d.querySelector('.detail'); if (!box.innerHTML) box.innerHTML = detail(byId[d.dataset.id]);
+  }, true);
+  listEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.more'); if (!b) return;
+    var f = byId[b.dataset.id], k = b.dataset.more;
+    var arr = f.tests.filter(function (t) { return (t.run in RUN ? t.run : 'not-run') === k; });
+    b.previousElementSibling.innerHTML = arr.map(testLi).join(''); b.remove();
+  });
+  function setToggle(id, on) { document.getElementById(id).setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value.trim(); render(); });
+  areaSel.addEventListener('change', function (e) { state.area = e.target.value; render(); });
+  document.getElementById('sort').addEventListener('change', function (e) { sortBy = e.target.value; render(); });
+  document.getElementById('t-prod').addEventListener('click', function () { state.prod = !state.prod; setToggle('t-prod', state.prod); render(); });
+  document.getElementById('expand').addEventListener('click', function () { listEl.querySelectorAll('details.area, details.grp').forEach(function (d) { d.open = true; }); });
+  document.getElementById('collapse').addEventListener('click', function () { listEl.querySelectorAll('details.area, details.grp').forEach(function (d) { d.open = false; }); });
+  document.querySelectorAll('.toggle[data-st]').forEach(function (b) { b.addEventListener('click', function () { var k = b.dataset.st; state.st[k] = !state.st[k]; setToggle(b.id, state.st[k]); render(); }); });
+  [['t-sec', 'sec'], ['t-jira', 'jira'], ['t-upg', 'upg']].forEach(function (p) { document.getElementById(p[0]).addEventListener('click', function () { state[p[1]] = !state[p[1]]; setToggle(p[0], state[p[1]]); render(); }); });
+  function clearAll(keepProd) {
+    var prod = keepProd ? state.prod : false;
+    state = { q: '', area: '', prod: prod, st: {}, sec: false, jira: false, upg: false };
+    document.getElementById('q').value = ''; areaSel.value = '';
+    document.querySelectorAll('.toggle').forEach(function (b) { if (b.id !== 't-prod' || !keepProd) b.setAttribute('aria-pressed', 'false'); });
+  }
+  document.getElementById('clear').addEventListener('click', function () { clearAll(); render(); });
+  function goExplorer() { document.getElementById('exp-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.getElementById('callouts').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-go]'); if (!b) return;
+    clearAll(true); var g = b.dataset.go;
+    if (g === 'sec') { state.sec = true; setToggle('t-sec', true); ['config-only', 'smoke', 'none'].forEach(function (k) { state.st[k] = true; }); setToggle('t-cfg', true); setToggle('t-smk', true); setToggle('t-non', true); }
+    if (g === 'jira') { state.jira = true; setToggle('t-jira', true); ['config-only', 'smoke', 'none'].forEach(function (k) { state.st[k] = true; }); setToggle('t-cfg', true); setToggle('t-smk', true); setToggle('t-non', true); }
+    if (g === 'upg') { state.upg = true; setToggle('t-upg', true); }
+    render(); goExplorer();
+  });
+  function openHash() {
+    var id = (location.hash || '').slice(1); if (!id || !byId[id]) return;
+    if (!document.getElementById(id)) { clearAll(); state.area = ''; render(); }
+    var el = document.getElementById(id); if (!el) return;
+    var g = el.closest('details.grp'), a = el.closest('details.area');
+    if (a) a.open = true; if (g) g.open = true;
+    el.open = true; el.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', openHash);
+
+  document.getElementById('caveats').innerHTML = [
+    'Rollouts: the source matrix counted the upstream argo-rollouts e2e as not run, but our Rollouts phase 2 runs it. ' + D.corrected + ' features were raised to behaviour here and are tagged "Corrected". The few tests that phase skips on Rollouts 1.10 are not subtracted.',
+    'UI: the 13 Playwright tests are configured to run, but the UI suite has not yet run a spec on the release runner (GITOPS-12360). ' + D.ui_only + ' features get their behaviour credit only from UI specs; they say so when opened.',
+    'Argo CD Agent: the separate downstream-CI agent test run is not counted yet, so agent coverage is understated. GITOPS-12349 brings it into the release pipeline.',
+    'Mapping confidence: rows graded by reading the product tests had no errors in a spot check, but 25% of the spot-checked medium-confidence rows (upstream name matches, unit-test matches) were wrong. Treat medium rows as leads.',
+    '"Runs in our pipeline" is taken from the pipeline configuration, not from test results. It doesn\'t mean the test passes.',
+    '1.23 features come from the 1.23 release-notes draft and open docs pull requests, which may still change.',
+    'This page is regenerated for each release by GITOPS-12358. Source data, scripts and the gap triage: <a href="https://gist.github.com/AdamSaleh/b5c7be935f40fc83806345f154dddc49" target="_blank" rel="noopener">matrix gist</a> and the attachment on <a href="https://redhat.atlassian.net/browse/GITOPS-12358" target="_blank" rel="noopener">GITOPS-12358</a>.'
+  ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+
+  render();
+  openHash();
+})();
+</script>
