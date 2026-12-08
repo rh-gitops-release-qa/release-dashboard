@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="same-origin">
 {{if not .Installed}}<meta http-equiv="refresh" content="30">{{end}}
 <title>{{.Namespace}} install · Release QA</title><link rel="stylesheet" href="/assets/dashboard.css"></head><body>
-<header class="bar"><div class="wrap bar-inner"><div class="brand"><span class="mark" aria-hidden="true">◈</span> Release QA <a class="bar-link" href="/clusters">Clusters</a></div></div></header>
+<header class="bar"><div class="wrap bar-inner"><div class="brand"><span class="mark" aria-hidden="true">◈</span> Release QA <a class="bar-link" href="/clusters">Clusters</a> <a class="bar-link" href="/traceability">Test traceability</a></div></div></header>
 <main class="wrap"><div class="heading"><div><div class="kicker">Clusters <span>/</span> {{.Pool}}</div><h1>{{.Namespace}}</h1></div><span class="source-tag">{{if .Installed}}Installed{{else}}Refreshes every 30s{{end}}</span></div>
 <article id="content">
 {{with .Error}}<p class="notice error" role="alert">{{.}}</p>{{end}}

@@ -1,0 +1,199 @@
+rank,feature_ids,title,category,strength_in_pipeline,bucket,target
+1,"R004,N004,E007","Central OpenShift TLS profile (min version, ciphers, curves) and its opt-out",security,R004=config-only; N004=config-only; E007,filed,GITOPS-12334/12335
+2,"P180,P181,C036,C029","Redis TLS (autotls on/off) and repo-server TLS (autotls, verifyTLS)",security,P180=config-only; P181=behaviour; C036=s,filed,GITOPS-12336/12337
+3,P032,Declarative webhook secrets for Git providers,security,P032=config-only,filed,GITOPS-12341
+4,"P064,P065,P066,P067,P068",Local users (spec.localUsers) incl. token lifetime/auto-renew,security,P064=none; P065=none; P066=none; P067=no,filed,GITOPS-12340
+5,"P060,P069,P062","Argo CD RBAC, disableAdmin and group mapping as configured through the ArgoCD CR",security,P060=config-only; P069=config-only; P062,filed,GITOPS-12339
+6,"U021,R006",GPG / Source Integrity signature enforcement,security,U021=none; R006=none,filed,GITOPS-12330
+7,"P104,P103",ApplicationSet tokenRef strict mode and allowed SCM providers,security,P104=config-only; P103=config-only,filed,GITOPS-12343/12331
+8,"P142,R012,N008,N010,P146,P150","Argo CD Agent authentication (mTLS/JWT, blocklist, SPIFFE, cert hot-reload)",security,P142=config-only; R012=none; N008=config,filed,GITOPS-12324 (D2/D3)
+9,"N024,N019,P041",Image Updater namespace restriction (security fix GITOPS-11825) and wildcard watch namespaces,security,N024=config-only; N019=config-only; P041,filed,GITOPS-12344
+10,N022,NetworkPolicies (incl. 1.23 Redis fix),security,N022=config-only,filed,GITOPS-12345
+11,P063,Direct external OIDC (spec.oidcConfig),security,P063=none,filed,GITOPS-12342
+12,U006,Sync windows,wrong-sync,U006=config-only,new,E: sync windows
+13,"P108,P109",Progressive Sync deletion order (AllAtOnce / Reverse),data-loss,P108=none; P109=none,filed,GITOPS-12325
+14,P127,respectRBAC normal/strict,wrong-sync,P127=config-only,filed,GITOPS-12346
+15,"E018,N014,N027,E019,E020,E021",Version-specific upgrade behaviours (upgrade suite covers general survival only),upgrade,E018=none; N014=config-only; N027=config,filed,GITOPS-12352..12357
+16,"P140,P141,P152,P153,U120,U122,U123",Argo CD Agent managed/autonomous app delivery,common,P140=none; P141=none; P152=none; P153=no,filed,GITOPS-12351
+17,"P131,N001,U044",Round-robin sharding (GA in 1.23),common,P131=config-only; N001=config-only; U044,new,E: round-robin sharding distributes clusters
+18,"P045,P047,P048,P049,N021,U140,R010",Image Updater beyond kustomize/argocd write-back,common,P045=none; P047=none; P048=none; P049=no,owned,GITOPS-12097/12099 Image Updater e2e
+19,"P166,P167,P165,U101,U102,U106",Rollouts promote/abort/blue-green/analysis,common,P166=none; P167=none; P165=none; U101=no,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+20,P169,Rollouts traffic routing with OpenShift Service Mesh,common,P169=none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+21,P029,Notifications in any namespace,common,P029=config-only,filed,GITOPS-12347
+22,"U056,U058,U059,U057,U015",AppSet Matrix/Merge/PR/SCM/Cluster-Decision generators and OCI sources,common,U056=none; U058=none; U059=none; U057=co,filed,GITOPS-12331
+23,U045,Disaster recovery export/import,data-loss,U045=none,filed,GITOPS-12332
+24,P210,MachineConfig sync via the cluster-config instance,wrong-sync,P210=none,filed,GITOPS-12326 (1-006 back on Hive)
+25,"P122,P128,P130","Tenant namespace management, default cluster role disable, aggregated cluster roles",security,P122=smoke; P128=config-only; P130=none,new,"C12: cluster-scoped permissions (default roles off, aggregated, custom)"
+26,"P091,P093,P094,P095,P096,P097,P098,N013,N015,N016,N017,N032",GitOps console plugin UI (confirmed untested),common,P091=none; P093=none; P094=none; P095=no,owned,GITOPS-11613/11614 console plugin UI
+27,"U150,U151,U154,P162,N029,P010",Shipped CLIs other than argocd (confirmed untested),common,U150=none; U151=none; U154=none; P162=no,new,E: shipped CLI binaries smoke test
+28,"P015,P017,U042",argocd core mode,common,P015=none; P017=none; U042=none,new,E: argocd core mode
+29,"P182,P183",Secrets Store CSI with AWS Secrets Manager / Vault,security,P182=none; P183=none,drop,CSI Secrets Store: other operators; doc-procedure only
+30,"C016,P192,P193,N005",Monitoring/alerting,common,C016=config-only; P192=config-only; P193,new,E: metrics scraped and alerts fire
+31,N028,Device Authorization Grant (browserless SSO login: argocd login --sso --device?),auth,none,drop,doc error: not in Argo CD 3.6.4
+32,U020,"Repo TLS certs & SSH known hosts (argocd-tls-certs-cm, argocd-ssh-known-hosts-cm)",security,config-only,new,B6: repo TLS certs and SSH known hosts
+33,U026,SSO via Dex connectors (generic),auth,config-only,new,C10: Dex connector login
+34,P143,Agent application management across namespaces,agent,none,owned,GITOPS-12324 agent (scope D2)
+35,R013,Custom ClusterRole for agent components (PRINCIPAL_CLUSTER_ROLE/AGENT_CLUSTER_ROLE),agent,none,owned,GITOPS-12324 agent (scope D2)
+36,P102,AppSet namespaces via regular expressions,applicationset,none,new,C11: AppSets in any namespace via glob/regex
+37,P105,Enable Progressive Sync (extraCommandArgs / env),applicationset,none,later,lower-impact behaviour gaps (backlog via G1)
+38,P110,Progressive Sync troubleshooting (section missing / Unknown state),applicationset,none,drop,prose / reference / troubleshooting only
+39,P126,Install OLM Operators (cluster/ns-scoped) using GitOps,argocd,none,new,"C12: cluster-scoped permissions (default roles off, aggregated, custom)"
+40,P144,"Hybrid architecture (principal + agent on same control plane, isolation)",agent,none,owned,GITOPS-12324 agent (scope D2)
+41,P145,Migrate existing application to agent management,agent,none,owned,GITOPS-12324 agent (scope D2)
+42,P147,Set up spoke cluster environment,agent,none,owned,GITOPS-12324 agent (scope D2)
+43,P148,Install agent via Helm chart (managed mode),agent,none,owned,GITOPS-12324 agent (scope D2)
+44,P149,Install agent via Helm chart (autonomous mode),agent,none,owned,GITOPS-12324 agent (scope D2)
+45,P151,Verify agent installation,agent,none,owned,GITOPS-12324 agent (scope D2)
+46,P154,Troubleshoot principal-agent communication,agent,none,drop,prose / reference / troubleshooting only
+47,N009,Agent self-registration (principal.selfRegistration),agent,none,owned,GITOPS-12324 agent (scope D2)
+48,N030,Troubleshoot expired continue parameter sync failure (tuning),argocd,none,drop,prose / reference / troubleshooting only
+49,P001,Install Operator via web console (OperatorHub),install,none,later,lower-impact behaviour gaps (backlog via G1)
+50,P003,Sizing requirements for GitOps,install,none,drop,prose / reference / troubleshooting only
+51,P006,Configure default Argo CD instance via GitopsService/ArgoCD CR,install,none,later,lower-impact behaviour gaps (backlog via G1)
+52,P007,Uninstall: delete Argo CD instances,install,none,new,E: uninstall and reinstall
+53,P053,Image Updater webhook rate limiting,image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+54,P054,Monitor ImageUpdater status,image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+55,P101,AppSet namespaces via glob wildcard patterns,applicationset,config-only,new,C11: AppSets in any namespace via glob/regex
+56,R007,Image Updater with Source Hydrator apps,image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+57,R008,Image Updater plugin application type,image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+58,R009,NetworkPolicy for Image Updater,image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+59,R011,Label selector for agent components (principal/agent labelSelector),agent,config-only,owned,GITOPS-12324 agent (scope D2)
+60,N002,"Go runtime tuning for application controller (spec.controller.goRuntime, DISABLE_GO_RUNTIME_TUNING)",argocd,config-only,filed,GITOPS-12352
+61,N011,Custom annotations on principal Service,agent,config-only,owned,GITOPS-12324 agent (scope D2)
+62,N012,Runtime logLevel/logFullDetail/pprof for principal & agent,agent,config-only,owned,GITOPS-12324 agent (scope D2)
+63,N018,Override Image Updater image (spec.imageUpdater.image),image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+64,N026,must-gather includes non-default Argo CD instances,install,none,new,E: must-gather covers all instances
+65,N031,Install GitOps on non-OpenShift Kubernetes,install,none,owned,xKS release tasks (GITOPS-12195/12216-12218)
+66,U011,Orphaned resources monitoring,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+67,U030,App-of-apps / cluster bootstrapping,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+68,U035,Webhook-triggered refresh (Git providers),argocd,none,filed,GITOPS-12341 (webhook refresh)
+69,U038,Status badge,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+70,U039,Deep links / external URLs / extra info,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+71,U048,Manifest compression / Git config,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+72,U050,Application notice / annotations-and-labels reference,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+73,U052,Scale application resources,argocd,none,later,lower-impact behaviour gaps (backlog via G1)
+74,U060,Generators: Plugin,applicationset,none,later,lower-impact behaviour gaps (backlog via G1)
+75,U121,Agent: ApplicationSets (managed/autonomous),agent,none,owned,GITOPS-12324 agent (scope D2)
+76,U126,Agent: GPG keys propagation,agent,none,owned,GITOPS-12324 agent (scope D2)
+77,U127,Agent: ignore-sync annotation,agent,none,owned,GITOPS-12324 agent (scope D2)
+78,U128,Agent: HA failover of principal,agent,none,owned,GITOPS-12324 agent (scope D2)
+79,U130,"Agent: networking (websocket, compression, keepalive)",agent,none,owned,GITOPS-12324 agent (scope D2)
+80,U131,Agent: Redis connectivity & compression,agent,none,owned,GITOPS-12324 agent (scope D2)
+81,U132,"argocd-agentctl CLI (agent create, PKI)",agent,none,new,E: shipped CLI binaries smoke test
+82,E013,Image pull secret propagation to component ServiceAccounts (labelled Secret),operator,config-only,accept,config passthrough: config-only is adequate
+83,C041,ArgoCD spec.server.insecure,operator,none,later,lower-impact behaviour gaps (backlog via G1)
+84,P008,"Uninstall Operator (CSV/Subscription removal, CRD cleanup)",install,config-only,new,E: uninstall and reinstall
+85,P033,Argo CD CR / repo server property reference tables,operator,none,drop,prose / reference / troubleshooting only
+86,P121,Multitenancy model considerations & AppProjects,operator,none,drop,prose / reference / troubleshooting only
+87,P125,Add permissions for cluster configuration,operator,none,new,"C12: cluster-scoped permissions (default roles off, aggregated, custom)"
+88,P129,Custom permissions for cluster-scoped instances,operator,none,new,"C12: cluster-scoped permissions (default roles off, aggregated, custom)"
+89,P171,Traffic management & metric plugins (spec.plugins),rollouts,config-only,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+90,P172,Rollouts HA (spec.ha),rollouts,config-only,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+91,P201,Move Operator pod to infra nodes (Subscription config),operator,none,new,E: infra-node placement
+92,N023,"Fix: server/gRPC Ingress HTTPS backends, annotation merge, ownership",operator,none,later,lower-impact behaviour gaps (backlog via G1)
+93,U041,"UI customization (banner, custom styles, help chat)",argocd,config-only,later,lower-impact behaviour gaps (backlog via G1)
+94,U064,ApplicationSet webhook (git/PR generators),applicationset,config-only,later,lower-impact behaviour gaps (backlog via G1)
+95,U103,Analysis providers: Prometheus,rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+96,U104,Analysis providers: Job / Web,rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+97,U105,Experiments,rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+98,U107,"Anti-affinity, scaledown of aborted RS, ephemeral metadata",rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+99,U108,HPA/VPA support,rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+100,U110,Controller metrics,rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+101,U111,"Traffic management: Istio (subset/host-level, VirtualService/DestinationRule)",rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+102,U112,Traffic management: plugins (generic),rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+103,U113,workloadRef (reference existing Deployment),rollouts,none,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+104,U114,Rollouts dashboard (kubectl argo rollouts dashboard),rollouts,none,verify,Rollouts dashboard (CLI); part of CLI story
+105,U129,Agent: metrics / tracing / profiling,agent,config-only,owned,GITOPS-12324 agent (scope D2)
+106,U141,Image Updater registry auth methods (pullsecret/secret/env/ext script),image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+107,U142,Legacy annotation-based config (useAnnotations),image-updater,none,owned,GITOPS-12097/12099 Image Updater e2e
+108,U153,"Operator Helm charts (openshift-gitops-operator, -crds) install path",install,none,owned,xKS release tasks (GITOPS-12195/12216-12218)
+109,C010,ArgoCD spec.cmdParams,operator,config-only,accept,config passthrough: config-only is adequate
+110,P011,argocd CLI tab completion,cli,none,new,E: shipped CLI binaries smoke test
+111,P025,ImagePullPolicy configuration (CR + operator env),operator,config-only,accept,config passthrough: config-only is adequate
+112,P070,Workload resource requests/limits for Argo CD components,operator,config-only,accept,config passthrough: config-only is adequate
+113,P087,managed-by-url annotation for app links,console-plugin,none,owned,GITOPS-11613/11614 console plugin UI
+114,P092,Console: ApplicationSets views,console-plugin,none,owned,GITOPS-11613/11614 console plugin UI
+115,P099,Console: common features & troubleshooting,console-plugin,none,owned,GITOPS-11613/11614 console plugin UI
+116,P124,Default permissions of an Argo CD instance,operator,config-only,new,"C12: cluster-scoped permissions (default roles off, aggregated, custom)"
+117,P190,View/search Argo CD logs (OpenShift Logging),observability,none,new,E: metrics scraped and alerts fire
+118,P191,GitOps monitoring dashboards in console,observability,none,owned,GITOPS-11613/11614 console plugin UI
+119,P195,Environment labels/annotations & health info (Environments page),observability,none,owned,GITOPS-11613/11614 console plugin UI
+120,P200,Run control-plane workloads on infra nodes (runOnInfra/tolerations),operator,config-only,new,E: infra-node placement
+121,R014,Custom annotations/labels for Dex and Redis pods,operator,config-only,accept,config passthrough: config-only is adequate
+122,N003,PriorityClass for all Argo CD component pods (spec.priorityClassName),operator,config-only,accept,config passthrough: config-only is adequate
+123,E003,Operator LOG_LEVEL,operator,none,accept,config passthrough: config-only is adequate
+124,E004,MEMORY_OPTIMIZATION_ENABLED (strip untracked Secrets/ConfigMaps from cache),operator,none,new,E: MEMORY_OPTIMIZATION_ENABLED
+125,E006,PROMOTER_CONTROLLER_CLUSTER_ROLE / PROMOTER_API_SERVER_CLUSTER_ROLE,operator,none,accept,config passthrough: config-only is adequate
+126,E008,GITOPS_AI_* env (AI troubleshooting controller enablement/tuning),operator,none,new,"C12: cluster-scoped permissions (default roles off, aggregated, custom)"
+127,E009,ENABLE_CONVERSION_WEBHOOK (ArgoCD v1alpha1<->v1beta1 conversion),operator,none,filed,GITOPS-12357
+128,U109,Rollout notifications,rollouts,config-only,verify,Rollouts: upstream argo-rollouts e2e runs in phase 2; matrix miscounted (G1 GITOPS-12358)
+129,U155,"gitops-ai-controller (AI troubleshooting controller, spec.ai)",operator,none,later,lower-impact behaviour gaps (backlog via G1)
+130,E022,Idle an ArgoCD instance via gitops-operator.openshift.io/idled annotation (NOT in release-1.23 code; master only),operator,none,drop,idler not in release-1.23
+131,C004,ArgoCD spec.applicationSet.extraCommandArgs,applicationset,config-only,accept,config passthrough: config-only is adequate
+132,C051,RolloutManager spec.nodePlacement,rollouts,none,new,E: infra-node placement
+133,P071,GitopsService: console plugin/backend resource requests,console-plugin,config-only,owned,GITOPS-11613/11614 console plugin UI
+134,P090,Enable/disable console plugin (web console + CLI),console-plugin,config-only,owned,GITOPS-11613/11614 console plugin UI
+135,P194,Operator metrics endpoint,observability,config-only,new,E: metrics scraped and alerts fire
+136,E005,"Image override env vars (ARGOCD_IMAGE, ARGOCD_DEX_IMAGE, ARGOCD_REDIS_*, ARGOCD_IMAGE_UPDATER_IMAGE, ARGO_ROLLOUTS_IMAGE, etc.)",operator,config-only,accept,config passthrough: config-only is adequate
+137,E012,GitopsService CR (pipelines.openshift.io) reconciles default instance + backend,operator,config-only,accept,config passthrough: config-only is adequate
+138,U047,Argo CD metrics (controller/repo/server/appset/notifications),observability,none,new,E: metrics scraped and alerts fire
+139,C009,ArgoCD spec.clusterDomain,operator,none,accept,config passthrough: config-only is adequate
+140,C012,ArgoCD spec.controller.appSync,operator,none,accept,config passthrough: config-only is adequate
+141,C013,ArgoCD spec.controller.enabled,operator,none,accept,config passthrough: config-only is adequate
+142,C021,ArgoCD spec.gaAnonymizeUsers,operator,none,drop,deprecated / no-op / analytics
+143,C022,ArgoCD spec.gaTrackingID,operator,none,drop,deprecated / no-op / analytics
+144,C024,ArgoCD spec.import,operator,none,filed,GITOPS-12332 (export/import)
+145,C025,ArgoCD spec.notifications.replicas,notifications,none,accept,config passthrough: config-only is adequate
+146,C027,ArgoCD spec.redis.enabled,operator,none,accept,config passthrough: config-only is adequate
+147,C028,ArgoCD spec.redis.remote,operator,none,new,E: remote Redis / repo-server
+148,C030,ArgoCD spec.repo.enabled,operator,none,accept,config passthrough: config-only is adequate
+149,C034,ArgoCD spec.repo.remote,operator,none,new,E: remote Redis / repo-server
+150,C038,ArgoCD spec.server.enabled,operator,none,accept,config passthrough: config-only is adequate
+151,C039,ArgoCD spec.server.extraCommandArgs,operator,none,accept,config passthrough: config-only is adequate
+152,C042,ArgoCD spec.server.service,operator,none,accept,config passthrough: config-only is adequate
+153,C044,RolloutManager spec.additionalMetadata,rollouts,config-only,accept,config passthrough: config-only is adequate
+154,C045,RolloutManager spec.controllerResources,rollouts,config-only,accept,config passthrough: config-only is adequate
+155,C046,RolloutManager spec.env,rollouts,config-only,accept,config passthrough: config-only is adequate
+156,C047,RolloutManager spec.extraCommandArgs,rollouts,config-only,accept,config passthrough: config-only is adequate
+157,C048,RolloutManager spec.image,rollouts,config-only,accept,config passthrough: config-only is adequate
+158,C049,RolloutManager spec.imagePullPolicy,rollouts,config-only,accept,config passthrough: config-only is adequate
+159,C050,RolloutManager spec.networkPolicy,rollouts,config-only,accept,config passthrough: config-only is adequate
+160,C052,RolloutManager spec.version,rollouts,config-only,accept,config passthrough: config-only is adequate
+161,R003,GitOps Promoter (TP) enable via spec.promoter,promoter,config-only,new,E: run GitOps Promoter upstream e2e against product (TP)
+162,C018,ArgoCD spec.controller.processors,operator,smoke,accept,config passthrough: config-only is adequate
+163,U152,gitops-backend service (console plugin backend: environments API),console-plugin,config-only,owned,GITOPS-11613/11614 console plugin UI
+164,C001,Per-component custom labels/annotations (spec.<component>.labels/annotations),operator,config-only,accept,config passthrough: config-only is adequate
+165,C003,Per-component env vars (spec.<component>.env),operator,config-only,accept,config passthrough: config-only is adequate
+166,C006,Per-component logLevel/logFormat,operator,config-only,accept,config passthrough: config-only is adequate
+167,C007,Per-component resources (spec.<component>.resources),operator,config-only,accept,config passthrough: config-only is adequate
+168,C008,Per-component extra volumes/volumeMounts,operator,config-only,accept,config passthrough: config-only is adequate
+169,C014,ArgoCD spec.controller.extraCommandArgs,operator,config-only,accept,config passthrough: config-only is adequate
+170,C015,Per-component initContainers/sidecarContainers,operator,config-only,accept,config passthrough: config-only is adequate
+171,C017,ArgoCD spec.controller.parallelismLimit,operator,config-only,accept,config passthrough: config-only is adequate
+172,C019,ArgoCD spec.controller.sharding,operator,config-only,new,E: round-robin sharding distributes clusters
+173,C020,ArgoCD spec.extraConfig,operator,config-only,accept,config passthrough: config-only is adequate
+174,C026,Prometheus instance (spec.prometheus.*; enabled/host/size deprecated),observability,none,new,E: metrics scraped and alerts fire
+175,C031,ArgoCD spec.repo.execTimeout,operator,config-only,accept,config passthrough: config-only is adequate
+176,C032,ArgoCD spec.repo.extraRepoCommandArgs,operator,config-only,accept,config passthrough: config-only is adequate
+177,C033,ArgoCD spec.repo.mountsatoken,operator,config-only,accept,config passthrough: config-only is adequate
+178,C035,ArgoCD spec.repo.serviceaccount,operator,config-only,accept,config passthrough: config-only is adequate
+179,C037,ArgoCD spec.server.autoscale,operator,config-only,accept,config passthrough: config-only is adequate
+180,C053,GitopsService spec.imagePullPolicy,console-plugin,config-only,owned,GITOPS-11613/11614 console plugin UI
+181,C054,Promoter ArgoCDCommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+182,C055,Promoter ChangeTransferPolicy CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+183,C056,Promoter ChangeTransferPolicyHistory CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+184,C057,Promoter ClusterScmProvider CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+185,C058,Promoter CommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+186,C059,Promoter ControllerConfiguration CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+187,C060,Promoter DependentsSuccessfulCommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+188,C061,Promoter GitCommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+189,C062,Promoter GitRepository CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+190,C063,Promoter PromotionStrategy CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+191,C064,Promoter PullRequest CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+192,C065,Promoter RestoreActiveCommit CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+193,C066,Promoter ScheduledCommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+194,C067,Promoter ScmProvider CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+195,C068,Promoter TimedCommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+196,C069,Promoter WebRequestCommitStatus CR,promoter,none,new,E: run GitOps Promoter upstream e2e against product (TP)
+197,C011,ArgoCD spec.configManagementPlugins,operator,none,drop,deprecated / no-op / analytics
+198,C023,"Grafana (deprecated, no-op) spec.grafana.*",operator,none,drop,deprecated / no-op / analytics
