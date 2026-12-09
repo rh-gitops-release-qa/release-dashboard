@@ -68,7 +68,7 @@ func TestVersionDiffAndSourceLinks(t *testing.T) {
 }
 
 func TestTraceabilityPage(t *testing.T) {
-	h := localDashboard(http.HandlerFunc(serveTraceability))
+	h := localDashboard(&traceability{})
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "http://127.0.0.1/traceability", nil))
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "<title>GitOps 1.23 Test Traceability</title>") {
