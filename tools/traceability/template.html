@@ -131,6 +131,21 @@ select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border
 .tl .why { font-size: 0.78rem; color: var(--muted); }
 .more { all: unset; cursor: pointer; color: var(--accent); font-size: 0.85rem; padding-top: 4px; }
 .note { font-size: 0.85rem; color: var(--muted); }
+.tag.cm { color: var(--accent); border-color: currentColor; }
+.comments { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.comments h4 { margin: 0; }
+.cmt { background: var(--sunk); border-radius: 6px; padding: 8px 10px; display: grid; gap: 4px; }
+.cmt.handled { opacity: 0.65; }
+.cmt .who { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.cmt .who b { color: var(--fg); }
+.cmt .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmt-form { display: grid; gap: 6px; }
+.cmt-form textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px; min-height: 4.5em; resize: vertical; width: 100%; box-sizing: border-box; }
+.cmt-form .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; color: var(--surface); background: var(--accent); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recent li { display: grid; gap: 2px; }
 .caveats { display: grid; gap: 8px; font-size: 0.9rem; padding-left: 1.1rem; margin: 0; }
 .empty { padding: 28px 16px; text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .tree { display: grid; gap: 10px; }
@@ -238,10 +253,17 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
         <button class="toggle" id="t-sec" aria-pressed="false">Security</button>
         <button class="toggle" id="t-jira" aria-pressed="false">Has a Jira ticket</button>
         <button class="toggle" id="t-upg" aria-pressed="false">Checked after upgrade</button>
+        <button class="toggle" id="t-cm" aria-pressed="false" hidden>Has comments</button>
       </div>
       <div class="row1"><span class="count" id="count"></span><button class="clear" id="clear">Clear filters</button><button class="clear" id="expand">Expand all</button><button class="clear" id="collapse">Collapse all</button></div>
     </div>
     <div class="tree" id="tree"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="cm-h" id="cm-panel" hidden>
+    <h2 id="cm-h">Open comments</h2>
+    <p class="muted">Missing features, wrong mappings, tests we overlooked: open a feature and add a comment. Comments not yet marked as handled are listed here.</p>
+    <ul class="recent" id="recent"></ul>
   </section>
 
   <section class="panel" aria-labelledby="cav-h">
@@ -251,6 +273,7 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
 </div>
 
 <script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="cfg">__CONFIG__</script>
 <script>
 (function () {
   var D = JSON.parse(document.getElementById('data').textContent);
@@ -271,6 +294,53 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
       var cls = { behaviour: 'b-beh', 'config-only': 'b-cfg', smoke: 'b-smk', none: 'b-non' }[k];
       return c[k] ? '<i class="' + cls + '" style="width:' + (100 * c[k] / total) + '%" title="' + LABEL[k] + ': ' + c[k] + '"></i>' : '';
     }).join('');
+  }
+  // Comments: stored by the dashboard, not part of the snapshot. CFG says whether they
+  // are on and who is signed in; C holds them by feature once loaded.
+  var CFG = JSON.parse(document.getElementById('cfg').textContent || '{}'), C = {}, CL = [];
+  function cmTag(id) { var n = (C[id] || []).filter(function (c) { return !c.handled_by; }).length; return n ? '<span class="tag cm">' + n + ' comment' + (n > 1 ? 's' : '') + '</span>' : ''; }
+  function when(t) { var d = new Date(t); return isNaN(d) ? '' : d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
+  function canHandle(c) { return CFG.user && (CFG.admin || c.author === CFG.user); }
+  function commentsHTML(id) {
+    var list = C[id] || [], h = '<h4>Comments (' + list.length + ')</h4>';
+    list.forEach(function (c) {
+      h += '<div class="cmt' + (c.handled_by ? ' handled' : '') + '"><div class="who"><b>' + esc(c.author) + '</b><span>' + esc(when(c.created)) + '</span>' +
+        (c.handled_by ? '<span class="tag">Handled by ' + esc(c.handled_by) + '</span>' : '') +
+        (canHandle(c) ? '<button class="clear" data-handle="' + c.id + '" data-on="' + (c.handled_by ? '0' : '1') + '">' + (c.handled_by ? 'Reopen' : 'Mark handled') + '</button>' : '') +
+        '</div><div class="body">' + esc(c.body) + '</div></div>';
+    });
+    if (CFG.user) {
+      h += '<form class="cmt-form" data-id="' + esc(id) + '"><label class="muted" for="cmt-' + esc(id) + '">Add a comment as ' + esc(CFG.user) + '</label>' +
+        '<textarea id="cmt-' + esc(id) + '" maxlength="4000" required placeholder="A missing feature, a wrong mapping, a test we overlooked…"></textarea>' +
+        '<div class="row"><button class="btn" type="submit">Add comment</button><span class="muted cmt-err" role="status"></span></div></form>';
+    } else {
+      h += '<p class="muted">Sign in to the dashboard to comment.</p>';
+    }
+    return h;
+  }
+  function setComments(list) {
+    CL = list; C = {};
+    list.forEach(function (c) { (C[c.feature] = C[c.feature] || []).push(c); });
+    var open = list.filter(function (c) { return !c.handled_by; }).slice().reverse();
+    document.getElementById('recent').innerHTML = open.length ? open.map(function (c) {
+      var f = byId[c.feature];
+      return '<li><span><a href="#' + esc(c.feature) + '">' + esc(c.feature) + '</a> ' + esc(f ? f.name : '') + '</span><span class="muted">' + esc(c.author) + ', ' + esc(when(c.created)) + ': ' + esc(c.body.length > 160 ? c.body.slice(0, 160) + '…' : c.body) + '</span></li>';
+    }).join('') : '<li class="muted">No open comments.</li>';
+    document.querySelectorAll('.comments[data-id]').forEach(function (el) { el.innerHTML = commentsHTML(el.dataset.id); });
+  }
+  function api(method, url, body) {
+    return fetch(url, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
+      .then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t.trim() || r.statusText); return t ? JSON.parse(t) : null; }); });
+  }
+  // The first load renders the tree; later ones (after a post) only refresh the counts
+  // and threads in place, so the features people have open stay open.
+  var cmLoaded = false;
+  function loadComments() {
+    return api('GET', '/traceability/comments').then(function (l) {
+      setComments(l || []);
+      if (!cmLoaded) { cmLoaded = true; render(); return; }
+      document.querySelectorAll('details.item').forEach(function (d) { var s = d.querySelector('.cmslot'); if (s) s.innerHTML = cmTag(d.dataset.id); });
+    });
   }
   function jiraKeys(f) { var k = []; f.gaps.forEach(function (g) { g.keys.forEach(function (x) { if (k.indexOf(x) < 0) k.push(x); }); }); return k; }
 
@@ -334,7 +404,7 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
     f._hay = (f.id + ' ' + f.name + ' ' + f.cr + ' ' + f.notes + ' ' + (f._area || '') + ' ' + (f._group || '') + ' ' + f.tests.map(function (t) { return t.s + ' ' + t.f; }).join(' ') + ' ' + jiraKeys(f).join(' ')).toLowerCase();
   });
   function inPop(f) { return f.pipe !== 'owned' && (!state.prod || PRODUCT[f.origin]); }
-  function filtering() { return !!(state.q || state.sec || state.jira || state.upg || Object.keys(state.st).some(function (k) { return state.st[k]; })); }
+  function filtering() { return !!(state.q || state.sec || state.jira || state.upg || state.cm || Object.keys(state.st).some(function (k) { return state.st[k]; })); }
   function match(f) {
     if (!inPop(f)) return false;
     var sts = Object.keys(state.st).filter(function (k) { return state.st[k]; });
@@ -342,6 +412,7 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
     if (state.sec && !f.sec) return false;
     if (state.jira && !jiraKeys(f).length) return false;
     if (state.upg && !f.upg) return false;
+    if (state.cm && !(C[f.id] || []).length) return false;
     if (state.q) { var words = state.q.toLowerCase().split(/\s+/).filter(Boolean); for (var i = 0; i < words.length; i++) if (f._hay.indexOf(words[i]) < 0) return false; }
     return true;
   }
@@ -444,6 +515,7 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
       if (arr.length > LIM) h += '<button class="more" data-more="' + k + '" data-id="' + esc(f.id) + '">Show all ' + arr.length + '</button>';
     });
     h += '</div>';
+    if (CFG.comments) h += '<div class="comments" data-id="' + esc(f.id) + '">' + commentsHTML(f.id) + '</div>';
     return h;
   }
   var listEl = document.getElementById('tree'), countEl = document.getElementById('count');
@@ -480,7 +552,7 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
         '<span class="fid">' + esc(f.id) + '</span>' +
         '<span class="fname"><span class="t">' + esc(f.name) + '</span><span class="m"><span>' + esc(ORIGIN[f.origin] || f.origin) + '</span>' +
         (f.sec ? '<span class="tag sec">Security</span>' : '') + (f.corr ? '<span class="tag fix">Corrected</span>' : '') +
-        '<span>' + run + ' of ' + f.tests.length + ' test refs run</span>' + (keys.length ? '<span class="mono">' + esc(keys.slice(0, 2).join(' ')) + (keys.length > 2 ? ' +' + (keys.length - 2) : '') + '</span>' : '') + '</span></span>' +
+        '<span>' + run + ' of ' + f.tests.length + ' test refs run</span><span class="cmslot">' + cmTag(f.id) + '</span>' + (keys.length ? '<span class="mono">' + esc(keys.slice(0, 2).join(' ')) + (keys.length > 2 ? ' +' + (keys.length - 2) : '') + '</span>' : '') + '</span></span>' +
         '<span class="fright">' + chip(f.pipe) + '</span>' +
         '</summary><div class="detail"></div></details>';
     }).join('');
@@ -503,10 +575,10 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
   document.getElementById('expand').addEventListener('click', function () { listEl.querySelectorAll('details.area, details.grp').forEach(function (d) { d.open = true; }); });
   document.getElementById('collapse').addEventListener('click', function () { listEl.querySelectorAll('details.area, details.grp').forEach(function (d) { d.open = false; }); });
   document.querySelectorAll('.toggle[data-st]').forEach(function (b) { b.addEventListener('click', function () { var k = b.dataset.st; state.st[k] = !state.st[k]; setToggle(b.id, state.st[k]); render(); }); });
-  [['t-sec', 'sec'], ['t-jira', 'jira'], ['t-upg', 'upg']].forEach(function (p) { document.getElementById(p[0]).addEventListener('click', function () { state[p[1]] = !state[p[1]]; setToggle(p[0], state[p[1]]); render(); }); });
+  [['t-sec', 'sec'], ['t-jira', 'jira'], ['t-upg', 'upg'], ['t-cm', 'cm']].forEach(function (p) { document.getElementById(p[0]).addEventListener('click', function () { state[p[1]] = !state[p[1]]; setToggle(p[0], state[p[1]]); render(); }); });
   function clearAll(keepProd) {
     var prod = keepProd ? state.prod : false;
-    state = { q: '', area: '', prod: prod, st: {}, sec: false, jira: false, upg: false };
+    state = { q: '', area: '', prod: prod, st: {}, sec: false, jira: false, upg: false, cm: false };
     document.getElementById('q').value = ''; areaSel.value = '';
     document.querySelectorAll('.toggle').forEach(function (b) { if (b.id !== 't-prod' || !keepProd) b.setAttribute('aria-pressed', 'false'); });
   }
@@ -540,6 +612,28 @@ details[open] > summary > .nm > .t::before { transform: rotate(90deg); }
     'This page is regenerated for each release by GITOPS-12358. Source data, scripts and the gap triage: <a href="https://gist.github.com/AdamSaleh/b5c7be935f40fc83806345f154dddc49" target="_blank" rel="noopener">matrix gist</a> and the attachment on <a href="https://redhat.atlassian.net/browse/GITOPS-12358" target="_blank" rel="noopener">GITOPS-12358</a>.'
   ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
 
+  if (CFG.comments) {
+    document.getElementById('t-cm').hidden = false;
+    document.getElementById('cm-panel').hidden = false;
+    listEl.addEventListener('submit', function (e) {
+      var form = e.target.closest('form.cmt-form'); if (!form) return;
+      e.preventDefault();
+      var ta = form.querySelector('textarea'), btn = form.querySelector('button'), err = form.querySelector('.cmt-err');
+      var text = ta.value.trim(); if (!text) return;
+      btn.disabled = true; err.textContent = '';
+      api('POST', '/traceability/comments', { feature: form.dataset.id, body: text })
+        .then(function () { return loadComments(); })
+        .catch(function (x) { err.textContent = 'Not saved: ' + x.message; btn.disabled = false; });
+    });
+    listEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-handle]'); if (!b) return;
+      b.disabled = true;
+      api('POST', '/traceability/comments/' + b.dataset.handle, { handled: b.dataset.on === '1' })
+        .then(function () { return loadComments(); })
+        .catch(function (x) { b.disabled = false; b.textContent = 'Failed: ' + x.message; });
+    });
+    loadComments().then(openHash).catch(function (x) { document.getElementById('recent').innerHTML = '<li class="muted">Comments could not be loaded: ' + esc(x.message) + '</li>'; });
+  }
   render();
   openHash();
 })();
