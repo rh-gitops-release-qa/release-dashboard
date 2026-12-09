@@ -19,7 +19,10 @@ import json, sys
 tpl, tmp, out, standalone, out_data = sys.argv[1:6]
 d = json.load(open(f"{tmp}/data.json")); d["groups"] = json.load(open(f"{tmp}/grouping.json"))
 if out_data:
-    json.dump(d, open(out_data, "w"), separators=(",", ":"))
+    # One value per line, so a data update shows as a readable diff in catalog-results.
+    with open(out_data, "w") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False)
+        f.write("\n")
 # The same escaping as the dashboard applies when it serves live data: no "<" at all, so
 # nothing in the data can end or reopen the <script> element.
 data = json.dumps(d, separators=(",", ":")).replace("<", "\\u003c")
