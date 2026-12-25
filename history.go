@@ -24,9 +24,11 @@ func (c Component) CommitLink() string {
 type Attempt struct {
 	LogTag                                                                              string
 	Run, Suite, OCP, Profile, Cluster, Installation, Arch, FIPS, Status, CSV, Timestamp string
+	Channel, RequestedOCP                                                               string
 	PreviousSummary, ReleaseSummary                                                     string
 	TestsFailed, TestsErrors, TestsTotal                                                *int
 	FailedTests                                                                         []string
+	Verdict                                                                             *Verdict
 }
 type RunInfo struct{ OCP, Profile, Cluster, CatalogImage, Installation, Arch, FIPS string }
 type Build struct {
@@ -42,6 +44,23 @@ type history struct {
 	versions           []string
 	sample, hasResults bool
 	unmatched          int
+	known              *knownList
+	seen               map[failureKey][]sighting
+}
+
+// classify sorts every loaded failure into known and unexplained.
+func (db *history) classify(known *knownList) {
+	db.known = known
+	for _, builds := range db.byVersion {
+		for _, rc := range builds {
+			for _, attempts := range rc.Results {
+				for i := range attempts {
+					attempts[i].Verdict = known.classify(attempts[i])
+				}
+			}
+		}
+	}
+	db.indexFailures()
 }
 
 func loadHistory(manifest, repo, results string) (*history, error) {

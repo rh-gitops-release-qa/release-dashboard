@@ -47,6 +47,17 @@ Compare with the latest eligible attempt from the previous **loaded** RC and the
 
 Each scenario axis accepts multiple label chips (for example `?ocp=4.18&ocp=4.22&cluster=hive`). Values within one axis are alternatives; different axes intersect. No checked values on an axis means unrestricted.
 
+### New, recurring and known failures
+
+Pass `-known-failures /path/to/catalog-results/known-failures.yaml` to sort failures. It is the list the test pipeline reads, matched by the same rules, and it is re-read on every `-reload`. Without the flag nothing is sorted.
+
+- **Known:** an entry in the list explains it. Known failures still fail the run; only the page is quieter.
+- **Seen before, unexplained:** no entry, but the same test failed in an earlier loaded build, of any version. The page names those builds.
+- **New:** no entry, and in no earlier loaded build. That is not proof of a regression: the test may be new, or may not have run before.
+- **Without test names:** the suite failed but published no names, so there is nothing to look up or compare.
+
+An entry's `expires` date is compared with the day a run finished, so old runs keep their explanation when an entry expires. Adding an entry also explains earlier runs. An entry that cannot be read explains nothing, and the page says which line is wrong.
+
 ### Task log evidence
 
 **View log evidence** opens a separate page for a recorded suite attempt. It fetches the single ORAS layer through Quay's OCI API on demand, using anonymous read access. The browser receives a bounded projection of suite events and JUnit/result counters, not the bundle, arbitrary log text or archive paths. The reader skips non-allowlisted files, checks the compressed blob digest, and limits size, duration and simultaneous reads. A missing or expired tag is distinct from a run with no supported log evidence.
