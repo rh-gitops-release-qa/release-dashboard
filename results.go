@@ -34,6 +34,7 @@ type resultRecord struct {
 	Status       string   `json:"status"`
 	Timestamp    string   `json:"timestamp"`
 	InstalledCSV string   `json:"installedCSV"`
+	Channel      string   `json:"operatorChannel"`
 	FailedTests  []string `json:"failedTests"`
 	TestsFailed  *int     `json:"testsFailed"`
 	TestsErrors  *int     `json:"testsErrors"`
@@ -265,6 +266,8 @@ func ingestResults(r io.Reader, target *[]Build, discover bool) (unmatched int, 
 			Arch:         firstResultValue(env.Architecture, meta.Arch),
 			Installation: installation,
 			FIPS:         fips,
+			Channel:      row.Channel,
+			RequestedOCP: env.OpenshiftVersion,
 			TestsFailed:  row.TestsFailed, TestsErrors: row.TestsErrors, TestsTotal: row.TestsTotal,
 		})
 	}

@@ -64,6 +64,8 @@ type View struct {
 	Filters                []Facet
 	ShownAttempts          int
 	Unmatched              int
+	Failures               *FailureSummary
+	KnownProblem           string
 }
 
 func diff(a, b RC) []Delta {
@@ -251,6 +253,10 @@ func (db *history) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	v.Version = version
 	if v.Tab == "tests" {
 		db.prepareEvidence(&v, q)
+		v.Failures = db.summarize(&v)
+		if db.known != nil {
+			v.KnownProblem = db.known.Problem
+		}
 	}
 	v.Revision = builds[selected].Revision
 	v.Versions = db.versions
@@ -285,6 +291,7 @@ func main() {
 	manifest := flag.String("manifest", "", "JSON list of pinned release builds (default: synthetic demo)")
 	repo := flag.String("release-repo", "../release", "local release Git checkout")
 	rows := flag.String("results", "", "optional private results.jsonl path")
+	knownPath := flag.String("known-failures", "", "known-failures.yaml from catalog-results: sorts failures into known and unexplained (default: not sorted)")
 	port := flag.Uint("port", 8080, "loopback HTTP port")
 	listen := flag.String("listen", "", "address to listen on instead of loopback, e.g. :8080; requires -allow-host")
 	var hosts []string
@@ -334,6 +341,13 @@ func main() {
 			if db, err = loadHistory(*manifest, *repo, *rows); err != nil {
 				return nil, err
 			}
+		}
+		if *knownPath != "" {
+			known := loadKnownFailures(*knownPath)
+			if known.Problem != "" {
+				log.Printf("known failures: %s", known.Problem)
+			}
+			db.classify(known)
 		}
 		for ver, id := range ship {
 			if len(db.byVersion[ver]) == 0 {
